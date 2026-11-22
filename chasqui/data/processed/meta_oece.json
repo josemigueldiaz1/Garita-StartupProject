@@ -1,0 +1,23 @@
+{
+  "fuente": "OECE · contrataciones abiertas (OCDS)",
+  "meses": "2025-11 a 2026-10",
+  "obras": 8282,
+  "con_contrato": 4826,
+  "por_tipo": {
+    "agua": 1343,
+    "pistas": 1247,
+    "losa": 1211,
+    "puente": 1145,
+    "parque": 803,
+    "educacion": 751,
+    "riego": 712,
+    "camino": 434,
+    "local_comunal": 203,
+    "salud": 169,
+    "coliseo": 102,
+    "electrificacion": 97,
+    "grass": 65
+  },
+  "fecha_corte": "2026-11-21",
+  "url": "https://contratacionesabiertas.oece.gob.pe/api/v1/files"
+}

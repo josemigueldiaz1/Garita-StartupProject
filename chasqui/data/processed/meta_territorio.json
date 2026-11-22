@@ -1,0 +1,28 @@
+{
+  "comunidades": 19,
+  "minas": 3,
+  "distritos_en_mapa": 35,
+  "pobreza": {
+    "fuente": "INEI · pobreza monetaria distrital (dataset del curso, sesión 06)",
+    "url": "https://huggingface.co/datasets/aquiro1994/ds-python-up/blob/main/_data/Folium/Poverty.csv",
+    "tipo_dato": "fuente"
+  },
+  "defensoria": {
+    "fecha_corte": "2026-11-16",
+    "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/09/Reporte-de-conflictos-sociales-n-270.pdf",
+    "reporte": "N.° 269",
+    "mes": "Agosto 2026",
+    "conflictos_total": 188,
+    "socioambientales": 92,
+    "socioambientales_mineria": 61,
+    "casos_ubicados": 88,
+    "provincias_con_casos": 62,
+    "tipo_dato": "fuente"
+  },
+  "limites": {
+    "fuente": "Límites distritales simplificados (sesión 06 del curso)",
+    "url": "https://raw.githubusercontent.com/d2cml-ai/Data-Science-Python/main/sessions/06-geoespacial/lab/Data/peru_distrital_simple.geojson",
+    "tipo_dato": "fuente"
+  },
+  "fecha_corte": "2026-11-21"
+}

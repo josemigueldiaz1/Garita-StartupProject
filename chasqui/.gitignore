@@ -1,0 +1,16 @@
+# Chasqui: lo que no va al repositorio
+# Secretos (solo .env.example se versiona)
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# Descargas crudas (ZIP mensuales del OECE, dataset de Hugging Face): se regeneran con el pipeline
+data/raw/
+# Base SQLite del demo y audios que suben los usuarios: se crean al usar la app
+data/db/
+# Registros de ejecucion y de costos de IA
+logs/
+# Caches de Python y de las transcripciones de la evaluacion
+__pycache__/
+*.pyc
+eval/resultados/transcripciones_eval.json

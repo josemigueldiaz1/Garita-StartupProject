@@ -1,0 +1,579 @@
+# =============================================================================
+#  Catalogo de soluciones de Chasqui (4.1 del encargo)
+#
+#  Cada solucion responde a una peticion tipica de las comunidades y trae sus costos
+#  separados en tres componentes, en soles (el pipeline los pasa a dolares con el
+#  tipo de cambio del BCRP):
+#
+#    inversion    -> construccion o compra (una vez)
+#    equipamiento -> lo que hay que poner para que funcione (una vez)
+#    operacion    -> operacion y mantenimiento por anio
+#
+#  Cada componente dice de donde sale:
+#    oece: <tipo>      -> mediana de obras reales contratadas por el Estado en 12 meses
+#                         (pipeline/oece_costos.py); tipo de dato "calculado"
+#    pen + fuente      -> cifra publica citada; tipo de dato "fuente"
+#    pen sin fuente    -> supuesto del modelo, con su razonamiento en `nota`
+#    pct_inversion     -> porcentaje de la inversion (supuesto)
+#
+#  unidad: obra (sirve a toda la comunidad) | familia | persona | hectarea | km |
+#          programa | campana | equipo | sol (monto negociado)
+# =============================================================================
+
+categorias:
+  Educacion: "🎓"
+  Salud: "🩺"
+  Agua y saneamiento: "💧"
+  Infraestructura y vivienda: "🏗️"
+  Deporte y recreacion: "⚽"
+  Conectividad: "📶"
+  Empleo y desarrollo economico: "💼"
+  Medio ambiente: "🌱"
+  Tierras y compensacion: "📜"
+
+soluciones:
+  # ---------------------------------------------------------------- Educacion
+  - id: EDU-BECA-UNI
+    categoria: Educacion
+    nombre: Beca universitaria integral (5 años)
+    incluye: Pensión, alojamiento y manutención, materiales y una laptop, con tutoría.
+    unidad: persona
+    inversion: {pen: 0}
+    equipamiento: {pen: 3000, nota: "Laptop de gama media para estudiar."}
+    operacion: {pen: 27000, nota: "Pensión S/ 1,000 x 10 meses + alojamiento y manutención S/ 1,230 x 12 (una RMV) + materiales S/ 2,000."}
+    referencia: {texto: "PRONABEC: un becario de Beca 18 puede costar al Estado hasta S/ 28,000 por semestre en las universidades más caras.", url: "https://elperuano.pe/noticia/300142-pronabec-desaprobar-cursos-puede-costarle-al-estado-hasta-s28000-por-becario-en-un-semestre"}
+    anios: 5
+    plazo_meses: 3
+    ejecutor: Fondo educativo con universidad en convenio
+    palabras: [beca universitaria, becas universitarias, universidad, universitari, estudios superiores, profesional, carrera universitaria]
+
+  - id: EDU-BECA-TEC
+    categoria: Educacion
+    nombre: Beca técnica en instituto (3 años)
+    incluye: Pensión del instituto, alojamiento y manutención, materiales y una laptop.
+    unidad: persona
+    inversion: {pen: 0}
+    equipamiento: {pen: 3000, nota: "Laptop de gama media."}
+    operacion: {pen: 19500, nota: "Pensión S/ 400 x 10 meses + manutención S/ 1,230 x 12 + materiales S/ 800."}
+    anios: 3
+    plazo_meses: 3
+    ejecutor: Fondo educativo con instituto (IEST) de la región
+    palabras: [beca, tecnic, instituto, carrera tecnica, iest, senati]
+
+  - id: EDU-ESCOLAR
+    categoria: Educacion
+    nombre: Kits escolares y reforzamiento (por alumno, 1 año)
+    incluye: Útiles, uniforme y clases de reforzamiento en matemática y lectura.
+    unidad: persona
+    inversion: {pen: 0}
+    equipamiento: {pen: 250, nota: "Kit de útiles y uniforme."}
+    operacion: {pen: 650, nota: "Reforzamiento: un docente por 25 alumnos, 8 meses."}
+    anios: 1
+    plazo_meses: 1
+    ejecutor: Relaciones comunitarias con la UGEL
+    palabras: [utiles, kit escolar, uniforme, reforzamiento, escolares, alumnos, ninos]
+
+  - id: EDU-COLEGIO
+    categoria: Educacion
+    nombre: Mejoramiento o ampliación de colegio (aulas)
+    incluye: Aulas, servicios higiénicos y cerco; mobiliario y equipos TIC.
+    unidad: obra
+    inversion: {oece: educacion}
+    equipamiento: {pct_inversion: 0.08, nota: "Mobiliario escolar y equipos TIC."}
+    operacion: {pct_inversion: 0.02, nota: "Mantenimiento preventivo; los docentes los paga el Estado."}
+    anios: 5
+    plazo_meses: 10
+    ejecutor: Obras por Impuestos con la municipalidad o el gobierno regional
+    oxi: true
+    palabras: [colegio, aulas, escuela, institucion educativa, inicial, primaria, secundaria]
+
+  # ------------------------------------------------------------------- Salud
+  - id: SAL-CAMPANA
+    categoria: Salud
+    nombre: Campaña médica integral (2 días)
+    incluye: Medicina general, odontología, oftalmología y medicinas; con la red de salud.
+    unidad: campana
+    inversion: {pen: 35000, nota: "Equipo médico itinerante, medicinas y logística para unas 400 atenciones."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 1
+    plazo_meses: 1
+    ejecutor: Relaciones comunitarias con la red de salud
+    palabras: [campana medica, campana de salud, atencion medica, oftalmolog, dental, odontolog]
+
+  - id: SAL-POSTA
+    categoria: Salud
+    nombre: Puesto o centro de salud (obra y equipamiento)
+    incluye: Infraestructura del establecimiento, equipamiento médico básico y mantenimiento.
+    unidad: obra
+    inversion: {oece: salud}
+    equipamiento: {pct_inversion: 0.25, nota: "Equipamiento médico básico (consultorios, laboratorio, cadena de frío)."}
+    operacion: {pct_inversion: 0.03, nota: "Mantenimiento; el personal lo asigna el MINSA o el gobierno regional."}
+    anios: 5
+    plazo_meses: 14
+    ejecutor: Obras por Impuestos con el gobierno regional
+    oxi: true
+    palabras: [posta, puesto de salud, centro de salud, establecimiento de salud, medico, enfermer]
+
+  - id: SAL-AMBULANCIA
+    categoria: Salud
+    nombre: Ambulancia rural 4x4 equipada
+    incluye: Ambulancia tipo II con equipamiento, chofer, combustible y mantenimiento.
+    unidad: equipo
+    inversion: {pen: 420000, nota: "Ambulancia 4x4 con equipamiento de soporte básico."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 90000, nota: "Chofer, combustible y mantenimiento."}
+    anios: 5
+    plazo_meses: 4
+    ejecutor: Convenio con la red de salud
+    palabras: [ambulancia, emergencia medica, traslado de pacientes]
+
+  - id: SAL-TELEMED
+    categoria: Salud
+    nombre: Telemedicina en la posta
+    incluye: Equipo de teleconsulta, conectividad y convenio con un hospital de referencia.
+    unidad: equipo
+    inversion: {pen: 45000, nota: "Kit de teleconsulta, computadora y antena."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 12000, nota: "Internet satelital y soporte."}
+    anios: 5
+    plazo_meses: 3
+    ejecutor: Convenio con la red de salud
+    palabras: [telemedicina, teleconsulta, especialista]
+
+  # ------------------------------------------------------- Agua y saneamiento
+  - id: AGU-POTABLE
+    categoria: Agua y saneamiento
+    nombre: Sistema de agua potable con cloración
+    incluye: Captación, reservorio, redes, conexiones domiciliarias y clorador; con su JASS.
+    unidad: obra
+    familias_por_unidad: 150
+    inversion: {oece: agua}
+    equipamiento: {pct_inversion: 0.05, nota: "Cloradores, medidores y herramientas de la JASS."}
+    operacion: {pct_inversion: 0.025, nota: "Operador, cloro y reparaciones; la JASS cobra una cuota."}
+    anios: 5
+    plazo_meses: 12
+    ejecutor: Obras por Impuestos con la municipalidad
+    oxi: true
+    palabras: [agua potable, agua de consumo, agua segura, cloracion, jass, conexiones de agua]
+
+  - id: AGU-UBS
+    categoria: Agua y saneamiento
+    nombre: Baño con biodigestor (por familia)
+    incluye: Unidad básica de saneamiento con ducha, lavadero e inodoro con biodigestor.
+    unidad: familia
+    inversion: {pen: 9000, nota: "UBS de arrastre hidráulico con biodigestor, instalada."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 100, nota: "Limpieza del biodigestor."}
+    anios: 5
+    plazo_meses: 6
+    ejecutor: Municipalidad u Obras por Impuestos
+    oxi: true
+    palabras: [desague, saneamiento, letrina, bano, biodigestor, alcantarillado]
+
+  - id: AGU-MONITOREO
+    categoria: Agua y saneamiento
+    nombre: Monitoreo participativo de agua (por año)
+    incluye: Cuatro campañas con laboratorio acreditado, comité de monitores comunales e informe público.
+    unidad: programa
+    inversion: {pen: 0}
+    equipamiento: {pen: 15000, nota: "Equipos de campo y capacitación de monitores."}
+    operacion: {pen: 120000, nota: "Cuatro campañas al año con laboratorio acreditado."}
+    anios: 3
+    plazo_meses: 2
+    ejecutor: Medio Ambiente con un tercero independiente
+    palabras: [monitoreo, calidad de agua, contaminacion, turbidez, laboratorio, manantial]
+
+  - id: RIE-SISTEMA
+    categoria: Agua y saneamiento
+    nombre: Reservorio y sistema de riego
+    incluye: Reservorio, canal revestido y obras de arte para la junta de usuarios.
+    unidad: obra
+    inversion: {oece: riego}
+    equipamiento: {pct_inversion: 0.03, nota: "Compuertas y medidores."}
+    operacion: {pct_inversion: 0.02, nota: "Limpieza de canales y reparaciones."}
+    anios: 5
+    plazo_meses: 10
+    ejecutor: Obras por Impuestos con el gobierno regional
+    oxi: true
+    palabras: [riego, reservorio, canal, irrigacion, regantes, caudal]
+
+  - id: RIE-TECNIF
+    categoria: Agua y saneamiento
+    nombre: Riego tecnificado por aspersión (por hectárea)
+    incluye: Aspersores, tuberías y capacitación a los productores.
+    unidad: hectarea
+    inversion: {pen: 15000, nota: "Sistema de aspersión instalado por hectárea."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 300, nota: "Reposición de aspersores y mangueras."}
+    anios: 5
+    plazo_meses: 6
+    ejecutor: Programa productivo de la mina
+    palabras: [aspersion, riego tecnificado, goteo]
+
+  # --------------------------------------------- Infraestructura y vivienda
+  - id: INF-CAMINO
+    categoria: Infraestructura y vivienda
+    nombre: Mejoramiento de camino vecinal
+    incluye: Afirmado, cunetas, alcantarillas y señalización del tramo.
+    unidad: obra
+    inversion: {oece: camino}
+    equipamiento: {pen: 0}
+    operacion: {pct_inversion: 0.04, nota: "Mantenimiento rutinario con una microempresa comunal."}
+    anios: 5
+    plazo_meses: 8
+    ejecutor: Obras por Impuestos con la municipalidad provincial
+    oxi: true
+    palabras: [camino, trocha, acceso vial, asfalt, afirmado, carretera vecinal, mejorar la carretera]
+
+  - id: INF-PUENTE
+    categoria: Infraestructura y vivienda
+    nombre: Puente vehicular o peatonal
+    incluye: Puente con estribos, barandas y accesos.
+    unidad: obra
+    inversion: {oece: puente}
+    equipamiento: {pen: 0}
+    operacion: {pct_inversion: 0.01, nota: "Inspección y mantenimiento."}
+    anios: 5
+    plazo_meses: 8
+    ejecutor: Obras por Impuestos
+    oxi: true
+    palabras: [puente, pontón, pase vehicular]
+
+  - id: INF-LOCAL
+    categoria: Infraestructura y vivienda
+    nombre: Local comunal o salón de usos múltiples
+    incluye: Salón, oficina de la directiva, servicios higiénicos, mobiliario y sonido.
+    unidad: obra
+    inversion: {oece: local_comunal}
+    equipamiento: {pct_inversion: 0.06, nota: "Mobiliario y equipo de sonido."}
+    operacion: {pct_inversion: 0.02, nota: "Mantenimiento a cargo de la comunidad."}
+    anios: 5
+    plazo_meses: 7
+    ejecutor: Relaciones comunitarias o municipalidad
+    oxi: true
+    palabras: [local comunal, salon comunal, casa comunal, usos multiples, auditorio]
+
+  - id: INF-PISTAS
+    categoria: Infraestructura y vivienda
+    nombre: Pistas y veredas del centro poblado
+    incluye: Pavimento, veredas, drenaje pluvial y señalización.
+    unidad: obra
+    inversion: {oece: pistas}
+    equipamiento: {pen: 0}
+    operacion: {pct_inversion: 0.02, nota: "Mantenimiento municipal."}
+    anios: 5
+    plazo_meses: 8
+    ejecutor: Obras por Impuestos con la municipalidad
+    oxi: true
+    palabras: [pistas, veredas, pavimento, calles, asfaltado de calles]
+
+  - id: INF-ELECTRIF
+    categoria: Infraestructura y vivienda
+    nombre: Electrificación rural (redes)
+    incluye: Redes primarias y secundarias, acometidas domiciliarias y alumbrado público.
+    unidad: obra
+    inversion: {oece: electrificacion}
+    equipamiento: {pen: 0}
+    operacion: {pct_inversion: 0.015, nota: "La concesionaria opera; mantenimiento menor."}
+    anios: 5
+    plazo_meses: 10
+    ejecutor: Obras por Impuestos con la concesionaria y el gobierno regional
+    oxi: true
+    palabras: [electrific, luz electrica, energia electrica, alumbrado, postes]
+
+  - id: INF-SOLAR
+    categoria: Infraestructura y vivienda
+    nombre: Panel solar domiciliario (por vivienda)
+    incluye: Panel, batería, controlador, focos LED y tomacorriente.
+    unidad: familia
+    inversion: {pen: 4000, nota: "Sistema fotovoltaico domiciliario instalado."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 150, nota: "Reposición de batería prorrateada."}
+    anios: 5
+    plazo_meses: 3
+    ejecutor: Programa social de la mina
+    palabras: [panel solar, fotovoltaic, energia solar]
+
+  - id: INF-VIVIENDA
+    categoria: Infraestructura y vivienda
+    nombre: Mejoramiento de vivienda rural (por vivienda)
+    incluye: Muros térmicos, techo, cocina mejorada y baño.
+    unidad: familia
+    inversion: {pen: 45000, nota: "Módulo de mejoramiento con confort térmico para zonas altoandinas."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 5
+    plazo_meses: 8
+    ejecutor: Convenio con el programa de vivienda rural
+    palabras: [vivienda, casas, techos, cocina mejorada, friaje, heladas]
+
+  - id: INF-CIUDAD
+    categoria: Infraestructura y vivienda
+    nombre: Nueva ciudad con servicios básicos (por 100 familias)
+    incluye: >-
+      Paquete completo: 100 viviendas nuevas, agua potable, saneamiento, electrificación, pistas,
+      local comunal, losa deportiva, colegio y posta. Se calcula sumando las soluciones del catálogo.
+    unidad: paquete
+    compuesto:
+      - {id: INF-VIVIENDA-NUEVA, cantidad: 100}
+      - {id: AGU-POTABLE, cantidad: 1}
+      - {id: AGU-UBS, cantidad: 100}
+      - {id: INF-ELECTRIF, cantidad: 1}
+      - {id: INF-PISTAS, cantidad: 1}
+      - {id: INF-LOCAL, cantidad: 1}
+      - {id: DEP-LOSA, cantidad: 1}
+      - {id: EDU-COLEGIO, cantidad: 1}
+      - {id: SAL-POSTA, cantidad: 1}
+    referencia: {texto: "Precedente real: Nueva Fuerabamba (Apurímac), 441 viviendas construidas por la minera Las Bambas para reasentar a una comunidad.", url: "https://en.wikipedia.org/wiki/Nueva_Fuerabamba"}
+    anios: 5
+    plazo_meses: 36
+    ejecutor: Plan de desarrollo urbano con municipalidad, ministerios y Obras por Impuestos
+    oxi: true
+    palabras: [ciudad, nueva ciudad, reasentamiento, plan urbano, desarrollo urbano, centro poblado nuevo]
+
+  - id: INF-VIVIENDA-NUEVA
+    categoria: Infraestructura y vivienda
+    nombre: Vivienda nueva de material noble (por vivienda)
+    incluye: Vivienda de unos 70 m² con instalaciones, para reasentamientos.
+    unidad: familia
+    oculto: true
+    inversion: {pen: 120000, nota: "Vivienda de 70 m² a unos S/ 1,700 por m² construido en sierra."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 5
+    plazo_meses: 18
+    ejecutor: Constructora contratada por la mina
+    palabras: [vivienda nueva, casas nuevas]
+
+  # ---------------------------------------------------- Deporte y recreacion
+  - id: DEP-LOSA
+    categoria: Deporte y recreacion
+    nombre: Losa deportiva multiuso
+    incluye: Losa de concreto con tribuna, cerco, iluminación, arcos y tableros.
+    unidad: obra
+    inversion: {oece: losa}
+    equipamiento: {pct_inversion: 0.05, nota: "Arcos, tableros, mallas e iluminación LED."}
+    operacion: {pct_inversion: 0.02, nota: "Pintura, luz y reparaciones; la comunidad o la municipalidad."}
+    anios: 5
+    plazo_meses: 5
+    ejecutor: Municipalidad u Obras por Impuestos
+    oxi: true
+    palabras: [losa, loza deportiva, cancha deportiva, cancha de futbol, deporte, futbol, voley, campo deportivo, estadio]
+
+  - id: DEP-GRASS
+    categoria: Deporte y recreacion
+    nombre: Campo de grass sintético
+    incluye: Campo de fútbol con grass sintético, drenaje, cerco e iluminación.
+    unidad: obra
+    inversion: {oece: grass}
+    equipamiento: {pct_inversion: 0.03, nota: "Arcos, redes e iluminación."}
+    operacion: {pct_inversion: 0.03, nota: "Reposición de caucho y cepillado; el grass dura unos 8 años."}
+    anios: 5
+    plazo_meses: 6
+    ejecutor: Municipalidad u Obras por Impuestos
+    oxi: true
+    palabras: [grass, sintetico, cesped]
+
+  - id: DEP-COLISEO
+    categoria: Deporte y recreacion
+    nombre: Coliseo o polideportivo techado
+    incluye: Coliseo multiusos techado con graderías, vestuarios y servicios higiénicos.
+    unidad: obra
+    inversion: {oece: coliseo}
+    equipamiento: {pct_inversion: 0.06, nota: "Tableros, sonido, iluminación y mobiliario."}
+    operacion: {pct_inversion: 0.025, nota: "Mantenimiento, luz y guardianía."}
+    anios: 5
+    plazo_meses: 14
+    ejecutor: Obras por Impuestos con la municipalidad
+    oxi: true
+    palabras: [coliseo, polideportivo, techado, complejo deportivo]
+
+  - id: DEP-PARQUE
+    categoria: Deporte y recreacion
+    nombre: Parque infantil y plaza
+    incluye: Juegos infantiles, áreas verdes, bancas e iluminación.
+    unidad: obra
+    inversion: {oece: parque}
+    equipamiento: {pct_inversion: 0.10, nota: "Juegos infantiles certificados."}
+    operacion: {pct_inversion: 0.03, nota: "Riego, jardinería y reparaciones."}
+    anios: 5
+    plazo_meses: 5
+    ejecutor: Municipalidad u Obras por Impuestos
+    oxi: true
+    palabras: [parque, plaza, juegos infantiles, area verde, recreacion]
+
+  # ------------------------------------------------------------ Conectividad
+  - id: CON-WIFI
+    categoria: Conectividad
+    nombre: Punto WiFi comunitario (satelital)
+    incluye: Antena satelital, router exterior, energía solar, instalación y servicio de internet.
+    unidad: equipo
+    inversion: {pen: 25000, nota: "Antena satelital, router exterior y kit solar instalados."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 18000, nota: "Servicio de internet satelital de unos S/ 1,500 al mes."}
+    anios: 5
+    plazo_meses: 2
+    ejecutor: Relaciones comunitarias con un proveedor de internet
+    palabras: [wifi, internet, conectividad, señal de internet]
+
+  - id: CON-ANTENA
+    categoria: Conectividad
+    nombre: Antena de telefonía móvil 4G (sitio rural)
+    incluye: Torre, equipos de radio, energía solar y enlace satelital o de microondas.
+    unidad: equipo
+    inversion: {pen: 650000, nota: "Sitio rural: torre, radio 4G, energía y transmisión."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 60000, nota: "Energía, transmisión y mantenimiento; se negocia con un operador."}
+    anios: 5
+    plazo_meses: 6
+    ejecutor: Convenio con un operador móvil
+    palabras: [antena, telefonia, celular, senal, cobertura, 4g, operador movil]
+
+  - id: CON-EQUIPOS
+    categoria: Conectividad
+    nombre: Celular o tablet con plan de datos (por equipo, 1 año)
+    incluye: Equipo de gama media y plan de datos de un año.
+    unidad: persona
+    inversion: {pen: 900, nota: "Smartphone o tablet de gama media."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 600, nota: "Plan de datos de S/ 50 al mes."}
+    anios: 1
+    plazo_meses: 1
+    ejecutor: Relaciones comunitarias
+    palabras: [celulares, tablets, telefonos, equipos moviles]
+
+  - id: CON-AULA-DIGITAL
+    categoria: Conectividad
+    nombre: Aula digital (20 laptops e internet)
+    incluye: 20 laptops, proyector, internet y capacitación docente en el colegio.
+    unidad: equipo
+    inversion: {pen: 75000, nota: "20 laptops, proyector, mobiliario y red."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 20000, nota: "Internet y soporte técnico."}
+    anios: 5
+    plazo_meses: 3
+    ejecutor: Convenio con la UGEL
+    palabras: [aula digital, computadoras, laptops, centro de computo]
+
+  # ----------------------------------------- Empleo y desarrollo economico
+  - id: EMP-CAPACITA
+    categoria: Empleo y desarrollo economico
+    nombre: Capacitación técnica certificada (por persona)
+    incluye: Curso certificado de 3 meses (maquinaria pesada, soldadura, electricidad) con práctica.
+    unidad: persona
+    inversion: {pen: 6500, nota: "Curso certificado de unos 3 meses en un centro técnico."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 1
+    plazo_meses: 3
+    ejecutor: Centro técnico en convenio
+    palabras: [capacit, curso, certificad, maquinaria, soldadura]
+
+  - id: EMP-EMPLEO
+    categoria: Empleo y desarrollo economico
+    nombre: Empleo local en contratistas (por puesto, primer año)
+    incluye: Inducción, exámenes médicos, EPP y seguimiento; el sueldo lo paga la contratista.
+    unidad: persona
+    inversion: {pen: 3000, nota: "Inducción, exámenes médicos, EPP y gestión del puesto."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 1
+    plazo_meses: 1
+    ejecutor: Gerencia de Operaciones con las contratistas
+    palabras: [empleo, trabajo, puestos de trabajo, mano de obra, contrata, cupos]
+
+  - id: EMP-PROVEEDOR
+    categoria: Empleo y desarrollo economico
+    nombre: Empresa comunal proveedora de la mina
+    incluye: Capital semilla, equipos, formalización y asistencia técnica para un servicio (transporte, alimentación, limpieza).
+    unidad: programa
+    inversion: {pen: 150000, nota: "Capital semilla y equipos."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 60000, nota: "Asistencia técnica y gestión."}
+    anios: 3
+    plazo_meses: 4
+    ejecutor: Desarrollo de proveedores locales
+    palabras: [empresa comunal, proveedor, transporte de personal, alimentacion, servicio a la mina, compras locales]
+
+  - id: EMP-PRODUCTIVO
+    categoria: Empleo y desarrollo economico
+    nombre: Proyecto productivo agropecuario (por familia)
+    incluye: Mejoramiento genético de alpacas u ovinos, fitotoldos y asistencia técnica.
+    unidad: familia
+    inversion: {pen: 3500, nota: "Reproductores, fitotoldo y botiquín veterinario."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 500, nota: "Asistencia técnica."}
+    anios: 3
+    plazo_meses: 4
+    ejecutor: Programa productivo de la mina
+    palabras: [ganado, alpacas, ovinos, cuyes, fitotoldo, agricultura, productivo, pastos]
+
+  # --------------------------------------------------------- Medio ambiente
+  - id: AMB-POLVO
+    categoria: Medio ambiente
+    nombre: Control de polvo en la vía (por km, 1 año)
+    incluye: Riego o estabilizado de la vía, monitoreo de material particulado y reporte mensual.
+    unidad: km
+    inversion: {pen: 0}
+    equipamiento: {pen: 0}
+    operacion: {pen: 36000, nota: "Cisterna, estabilizador y monitoreo por km de vía al año."}
+    anios: 1
+    plazo_meses: 1
+    ejecutor: Operaciones de la mina
+    palabras: [polvo, material particulado, transito de camiones, contaminacion del aire]
+
+  - id: AMB-QOCHAS
+    categoria: Medio ambiente
+    nombre: Siembra y cosecha de agua (qocha) con forestación
+    incluye: Represamiento de una laguna (qocha), zanjas de infiltración y plantones nativos.
+    unidad: obra
+    inversion: {pen: 60000, nota: "Qocha de unos 5,000 m³ con forestación nativa."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 2000, nota: "Mantenimiento comunal en faena."}
+    anios: 5
+    plazo_meses: 4
+    ejecutor: Medio Ambiente con la comunidad
+    palabras: [qocha, cosecha de agua, siembra de agua, forestacion, reforestacion, bofedal]
+
+  # ------------------------------------------------- Tierras y compensacion
+  - id: TIE-SERVIDUMBRE
+    categoria: Tierras y compensacion
+    nombre: Servidumbre o uso de terreno comunal (por hectárea, 1 año)
+    incluye: Pago anual por el uso de terreno comunal, con tasación independiente.
+    unidad: hectarea
+    inversion: {pen: 0}
+    equipamiento: {pen: 0}
+    operacion: {pen: 4000, nota: "Referencia por hectárea al año; requiere tasación independiente."}
+    anios: 1
+    plazo_meses: 2
+    ejecutor: Gerencia Legal y de Propiedades
+    palabras: [servidumbre, uso de terreno, alquiler, derecho de via, tramo, territorio]
+
+  - id: TIE-COMPRA
+    categoria: Tierras y compensacion
+    nombre: Compra de terreno comunal (por hectárea)
+    incluye: Adquisición con tasación independiente y acuerdo de asamblea.
+    unidad: hectarea
+    inversion: {pen: 35000, nota: "Referencia por hectárea en sierra; requiere tasación independiente."}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 1
+    plazo_meses: 6
+    ejecutor: Gerencia Legal y de Propiedades
+    palabras: [compra de terreno, compra de tierras, hectareas, adquisicion de terreno]
+
+  - id: COM-FONDO
+    categoria: Tierras y compensacion
+    nombre: Fondo de desarrollo comunal en fideicomiso
+    incluye: >-
+      El monto acordado entra a un fideicomiso que financia proyectos aprobados en asamblea,
+      con rendición de cuentas. Evita el pago en efectivo, que otras comunidades toman como precedente.
+    unidad: sol
+    inversion: {pen: 1}
+    equipamiento: {pen: 0}
+    operacion: {pen: 0}
+    anios: 1
+    plazo_meses: 2
+    ejecutor: Fiduciaria con comité de vigilancia comunal
+    palabras: [compensacion, indemnizacion, pago, bono, dinero, fideicomiso, resarcimiento]

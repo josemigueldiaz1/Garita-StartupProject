@@ -1,0 +1,13 @@
+{
+  "tipo_cambio": 3.4398,
+  "tipo_dato": "fuente",
+  "serie": "PD04640PD",
+  "periodo": "09.Oct.26 a 19.Nov.26",
+  "dias": 30,
+  "ultimo": {
+    "fecha": "19.Nov.26",
+    "valor": 3.442
+  },
+  "fuente": "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html",
+  "fecha_corte": "2026-11-21"
+}

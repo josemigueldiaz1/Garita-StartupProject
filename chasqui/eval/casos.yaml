@@ -1,0 +1,96 @@
+# Casos etiquetados a mano para evaluar la extraccion (🧪 textos ficticios escritos para el demo).
+# "fuente" indica de donde sale el texto: una nota de voz del demo (se usa su transcripcion de Whisper),
+# el memorial (se usa su OCR) o un texto escrito.
+# Etiquetas: comunidad (id), monto y moneda, plazo en dias, medida, base y la solucion principal.
+
+casos:
+  - id: audio_hatun_ayllu
+    fuente: audio:nota_hatun_ayllu.mp3
+    mina: WAYRA
+    esperado: {comunidad: WAYRA-04, monto: 7500000, moneda: PEN, plazo_dias: 4, medida: "Ultimátum con fecha",
+               base: "Derecho territorial o servidumbre", solucion: TIE-SERVIDUMBRE}
+  - id: audio_nueva_esperanza
+    fuente: audio:nota_nueva_esperanza.mp3
+    mina: QORI
+    esperado: {comunidad: QORI-01, monto: 300000, moneda: PEN, plazo_dias: 6, medida: "Ultimátum con fecha",
+               base: "Incumplimiento de un acuerdo previo", solucion: EMP-EMPLEO}
+  - id: audio_puka_rumi
+    fuente: audio:nota_puka_rumi.mp3
+    mina: WAYRA
+    esperado: {comunidad: WAYRA-03, monto: 3000000, moneda: PEN, plazo_dias: 10, medida: "Ultimátum con fecha",
+               base: "Expectativa de beneficios o desarrollo", solucion: DEP-COLISEO}
+  - id: audio_llaqta_sumaq
+    fuente: audio:nota_llaqta_sumaq_whatsapp.mp3
+    mina: YURAQ
+    esperado: {comunidad: YURAQ-04, monto: null, moneda: null, plazo_dias: 9, medida: "Ultimátum con fecha",
+               base: "Impacto ambiental percibido", solucion: AGU-MONITOREO}
+  - id: memorial_mayu_pata
+    fuente: ocr:memorial_mayu_pata.jpg
+    mina: YURAQ
+    esperado: {comunidad: YURAQ-06, monto: 4500000, moneda: PEN, plazo_dias: 15, medida: "Ninguna",
+               base: "Expectativa de beneficios o desarrollo", solucion: CON-ANTENA}
+  - id: texto_inti_pampa
+    fuente: texto
+    mina: WAYRA
+    texto: >-
+      Reunión con el alcalde del centro poblado Inti Pampa. Piden pistas y veredas para el centro poblado y un
+      parque infantil. Calculan dos millones de dólares. No dieron plazo ni hablaron de medidas.
+    esperado: {comunidad: WAYRA-05, monto: 2000000, moneda: USD, plazo_dias: null, medida: "Ninguna",
+               base: "Expectativa de beneficios o desarrollo", solucion: INF-PISTAS}
+  - id: texto_yana_orqo
+    fuente: texto
+    mina: WAYRA
+    texto: >-
+      La junta de la comunidad campesina Yana Orqo reclama que no tienen señal de celular ni internet. Quieren una
+      antena. Dicen que si en dos semanas no hay respuesta irán en marcha hasta la mina.
+    esperado: {comunidad: WAYRA-06, monto: null, moneda: null, plazo_dias: 14, medida: "Ultimátum con fecha",
+               base: "Expectativa de beneficios o desarrollo", solucion: CON-ANTENA}
+  - id: texto_ichu_pampa
+    fuente: texto
+    mina: QORI
+    texto: >-
+      Asamblea en la comunidad Ichu Pampa. Reclaman que el sistema de agua potable del acuerdo de 2025 no se
+      cumplió: la obra quedó a medias. Exigen terminarla. Están molestos y el frente de defensa los acompaña.
+      Ya están bloqueando la trocha desde hoy.
+    esperado: {comunidad: QORI-04, monto: null, moneda: null, plazo_dias: null, medida: "Medida en curso",
+               base: "Incumplimiento de un acuerdo previo", solucion: AGU-POTABLE}
+  - id: texto_santa_rosa
+    fuente: texto
+    mina: QORI
+    texto: >-
+      Visita a C.C. Santa Rosa de Qollpa. Piden una ambulancia para la comunidad porque la posta está lejos.
+      Estiman 150 mil dólares. Plazo hasta el 15 de diciembre.
+    esperado: {comunidad: QORI-02, monto: 150000, moneda: USD, plazo_dias: 24, medida: "Ninguna",
+               base: "Expectativa de beneficios o desarrollo", solucion: SAL-AMBULANCIA}
+  - id: texto_ankas_qocha
+    fuente: texto
+    mina: YURAQ
+    texto: >-
+      Llamada del presidente de Ankas Qocha: el polvo de los camiones está afectando los pastos y el ganado.
+      Piden riego de la vía y monitoreo del aire. Si no hay respuesta en 5 días, cierran la carretera.
+    esperado: {comunidad: YURAQ-01, monto: null, moneda: null, plazo_dias: 5, medida: "Ultimátum con fecha",
+               base: "Impacto ambiental percibido", solucion: AMB-POLVO}
+  - id: texto_chaska
+    fuente: texto
+    mina: YURAQ
+    texto: >-
+      Reunión en el centro poblado Chaska. Solicitan becas técnicas para 20 jóvenes en el instituto de Huaraz,
+      unos 400 mil soles. Ambiente tranquilo.
+    esperado: {comunidad: YURAQ-05, monto: 400000, moneda: PEN, plazo_dias: null, medida: "Ninguna",
+               base: "Expectativa de beneficios o desarrollo", solucion: EDU-BECA-TEC}
+  - id: texto_sachapata
+    fuente: texto
+    mina: YURAQ
+    texto: >-
+      La comunidad de Sachapata pide renegociar el alquiler del terreno comunal donde está el campamento: quieren
+      el doble, 420 mil dólares por tres años. Dan un plazo de 20 días.
+    esperado: {comunidad: YURAQ-02, monto: 420000, moneda: USD, plazo_dias: 20, medida: "Ninguna",
+               base: "Derecho territorial o servidumbre", solucion: TIE-SERVIDUMBRE}
+  - id: texto_mayupata
+    fuente: texto
+    mina: WAYRA
+    texto: >-
+      Los regantes de Mayupata piden revestir 3 km de canal y construir un reservorio porque el río baja mucho en
+      época seca. Calculan un millón y medio de soles. Plazo: fin de mes.
+    esperado: {comunidad: WAYRA-07, monto: 1500000, moneda: PEN, plazo_dias: 9, medida: "Ninguna",
+               base: "Impacto ambiental percibido", solucion: RIE-SISTEMA}

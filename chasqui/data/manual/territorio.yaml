@@ -1,0 +1,92 @@
+# =============================================================================
+#  Territorio del demo
+#
+#  🧪 La empresa, sus tres unidades mineras, las comunidades y los relacionistas son
+#  FICTICIOS. Las comunidades se ubican en DISTRITOS REALES para usar datos reales de
+#  esos distritos: la pobreza monetaria (INEI), los conflictos sociales del
+#  departamento (Defensoria del Pueblo) y los limites distritales (sesion 06).
+#
+#  costo_dia_usd: perdida por cada dia de paralizacion total (supuesto: ventas diarias
+#  no realizadas). Como referencia publica, Las Bambas informo US$ 9.5 M por dia sin
+#  exportar (El Comercio). Se edita en la app.
+#
+#  control: que activo critico puede afectar la comunidad y que parte de la operacion
+#  se detiene si lo bloquea (supuesto).
+# =============================================================================
+
+controles:
+  "Vía principal de acceso": 1.0
+  "Ruta de concentrado": 0.9
+  "Fuente de agua de la operación": 0.8
+  "Cercanía al tajo o la planta": 0.6
+  "Sin control de accesos": 0.2
+
+acceso_horas_extra:   # tiempo adicional al trayecto en camioneta
+  carretera: 0
+  trocha: 0.5
+  a pie: 2.0
+
+minas:
+  - id: WAYRA
+    nombre: Unidad Wayra
+    mineral: Cobre
+    departamento: APURIMAC
+    provincia: ANTABAMBA
+    centro_distrito: HUAQUIRCA
+    oficina_distrito: ANTABAMBA
+    costo_dia_usd: 3100000
+    costo_dia_nota: "120 mil t de cobre fino al año a US$ 9,500 por t, entre 365 días."
+    fondo_social_anual_usd: 6000000
+    sectores:
+      A: {nombre: "Sector Antabamba", relacionistas: ["Marleny Huamaní", "Edwin Ccahua"]}
+      B: {nombre: "Sector Sabaino", relacionistas: ["Rubén Chipana"]}
+    comunidades:
+      - {nombre: "C.C. Ccollpa Sumaq", distrito: HUAQUIRCA, tipo: Comunidad campesina, familias: 380, control: "Vía principal de acceso", paros_24m: 2, sector: A, acceso: carretera, dx: 2.0, dy: -3.0}
+      - {nombre: "C.C. Wayra Pampa", distrito: ANTABAMBA, tipo: Comunidad campesina, familias: 260, control: "Fuente de agua de la operación", paros_24m: 1, sector: A, acceso: trocha, dx: 6.0, dy: 2.0}
+      - {nombre: "Anexo Puka Rumi", distrito: JUAN ESPINOZA MEDRANO, tipo: Anexo comunal, familias: 85, control: "Cercanía al tajo o la planta", paros_24m: 0, sector: A, acceso: trocha, dx: 0.0, dy: 2.0}
+      - {nombre: "C.C. Hatun Ayllu", distrito: SABAINO, tipo: Comunidad campesina, familias: 410, control: "Ruta de concentrado", paros_24m: 3, sector: B, acceso: trocha, dx: -2.0, dy: 1.0}
+      - {nombre: "Centro Poblado Inti Pampa", distrito: OROPESA, tipo: Centro poblado, familias: 950, control: "Sin control de accesos", paros_24m: 0, sector: A, acceso: carretera, dx: 0.0, dy: 0.0}
+      - {nombre: "C.C. Yana Orqo", distrito: PACHACONAS, tipo: Comunidad campesina, familias: 190, control: "Ruta de concentrado", paros_24m: 1, sector: B, acceso: a pie, dx: 1.0, dy: 2.0}
+      - {nombre: "Asociación de Regantes Mayupata", distrito: EL ORO, tipo: Usuarios de agua, familias: 140, control: "Fuente de agua de la operación", paros_24m: 1, sector: B, acceso: trocha, dx: 2.0, dy: -1.0}
+
+  - id: QORI
+    nombre: Unidad Qori
+    mineral: Oro
+    departamento: LA LIBERTAD
+    provincia: PATAZ
+    centro_distrito: PARCOY
+    oficina_distrito: PARCOY
+    costo_dia_usd: 1450000
+    costo_dia_nota: "150 mil onzas de oro al año a US$ 3,500 por onza, entre 365 días."
+    fondo_social_anual_usd: 3000000
+    sectores:
+      A: {nombre: "Sector Parcoy", relacionistas: ["Julio Alvarado", "Doris Rebaza"]}
+      B: {nombre: "Sector Chillia-Huayo", relacionistas: ["Wilmer Sánchez"]}
+    comunidades:
+      - {nombre: "Caserío Nueva Esperanza", distrito: PARCOY, tipo: Caserío, familias: 220, control: "Vía principal de acceso", paros_24m: 2, sector: A, acceso: carretera, dx: 3.0, dy: 2.0}
+      - {nombre: "C.C. Santa Rosa de Qollpa", distrito: PATAZ, tipo: Comunidad campesina, familias: 310, control: "Fuente de agua de la operación", paros_24m: 1, sector: A, acceso: trocha, dx: 0.0, dy: -2.0}
+      - {nombre: "Caserío Los Alisos", distrito: PIAS, tipo: Caserío, familias: 120, control: "Cercanía al tajo o la planta", paros_24m: 0, sector: A, acceso: trocha, dx: 1.0, dy: 1.0}
+      - {nombre: "C.C. Ichu Pampa", distrito: HUAYO, tipo: Comunidad campesina, familias: 280, control: "Ruta de concentrado", paros_24m: 2, sector: B, acceso: a pie, dx: 0.0, dy: 0.0}
+      - {nombre: "Centro Poblado Villa Minera", distrito: CHILLIA, tipo: Centro poblado, familias: 1300, control: "Sin control de accesos", paros_24m: 1, sector: B, acceso: trocha, dx: 0.0, dy: 0.0}
+      - {nombre: "Caserío Rumi Wasi", distrito: BULDIBUYO, tipo: Caserío, familias: 95, control: "Ruta de concentrado", paros_24m: 0, sector: B, acceso: a pie, dx: 0.0, dy: 0.0}
+
+  - id: YURAQ
+    nombre: Unidad Yuraq
+    mineral: Zinc, plomo y plata
+    departamento: ANCASH
+    provincia: BOLOGNESI
+    centro_distrito: HUALLANCA
+    oficina_distrito: CHIQUIAN
+    costo_dia_usd: 1100000
+    costo_dia_nota: "Ventas de concentrados por unos US$ 400 M al año, entre 365 días."
+    fondo_social_anual_usd: 2500000
+    sectores:
+      A: {nombre: "Sector Huallanca", relacionistas: ["Teófilo Ramírez"]}
+      B: {nombre: "Sector Chiquián", relacionistas: ["Norma Valverde"]}
+    comunidades:
+      - {nombre: "C.C. Ankas Qocha", distrito: HUALLANCA, tipo: Comunidad campesina, familias: 340, control: "Fuente de agua de la operación", paros_24m: 2, sector: A, acceso: trocha, dx: 2.0, dy: 3.0}
+      - {nombre: "C.C. Sach'a Pata", distrito: AQUIA, tipo: Comunidad campesina, familias: 230, control: "Vía principal de acceso", paros_24m: 1, sector: A, acceso: carretera, dx: 0.0, dy: 0.0}
+      - {nombre: "Anexo Qori Wayqo", distrito: HUASTA, tipo: Anexo comunal, familias: 70, control: "Cercanía al tajo o la planta", paros_24m: 0, sector: A, acceso: a pie, dx: 0.0, dy: 0.0}
+      - {nombre: "C.C. Llaqta Sumaq", distrito: PACLLON, tipo: Comunidad campesina, familias: 260, control: "Ruta de concentrado", paros_24m: 1, sector: B, acceso: trocha, dx: 0.0, dy: 0.0}
+      - {nombre: "Centro Poblado Chaska", distrito: CHIQUIAN, tipo: Centro poblado, familias: 800, control: "Sin control de accesos", paros_24m: 0, sector: B, acceso: carretera, dx: 2.0, dy: 2.0}
+      - {nombre: "C.C. Mayu Pata", distrito: LA PRIMAVERA, tipo: Comunidad campesina, familias: 150, control: "Ruta de concentrado", paros_24m: 0, sector: B, acceso: trocha, dx: 0.0, dy: 0.0}

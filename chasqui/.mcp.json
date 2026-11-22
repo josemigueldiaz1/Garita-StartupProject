@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chasqui": {
+      "command": "uv",
+      "args": ["run", "--with-requirements", "requirements-dev.txt", "python", "mcp_chasqui/server.py"]
+    }
+  }
+}

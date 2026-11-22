@@ -1,0 +1,22 @@
+# Lo que necesita la app publicada (Streamlit Community Cloud la instala desde esta carpeta,
+# porque el archivo de entrada es chasqui/app.py). Versiones probadas con Python 3.12.
+streamlit==1.67.0
+pandas==3.1.1
+pyarrow==26.0.1
+altair==6.3.0
+folium==1.0.0
+streamlit-folium==0.27.4
+pydantic==2.14.4
+openai==3.57.0
+python-dotenv==1.2.4
+PyYAML==6.0.4
+python-docx==1.2.0
+openpyxl==3.1.5
+requests==2.34.2
+rapidfuzz==3.14.6
+# Voz: Whisper abierto en el servidor. PyAV 19 rompe faster_whisper.decode_audio (nota del curso).
+faster-whisper==1.2.1
+av==18.1.1
+# Document AI: OCR de memoriales (los mismos modelos PP-OCR de PaddleOCR, en ONNX) y PDF.
+rapidocr-onnxruntime==1.4.4
+pymupdf==2.1

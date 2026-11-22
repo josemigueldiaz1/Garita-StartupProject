@@ -1,0 +1,192 @@
+{
+  "nota_hatun_ayllu.mp3|small": {
+    "texto": "Buenas tardes. Les habla Rubén Chipana, Relacionista del Sector Sabayno de la Unidad Guayda. Acabo de salir de la asamblea extraordinaria de la comunidad campesina Hatun Ayllu, con unos 200 comuneros. La junta directiva entregó un memorial, exigen renegociar la servidumbre del tramo de seis kilómetros de la ruta de concentrado que pasa por su territorio, porque el contrato venció en octubre. Piden 7,5 millones de soles por 5 años, y además la construcción de un coliseo techado. Dan un plazo de cuatro días, si no hay respuesta, el lunes bloquean la vía. Estuvo presente el presidente del Frente de Defensa de Antabamba y una radio local transmitió la asamblea. El ambiente estuvo muy tenso. El presidente dijo, y lo cito, si la empresa no viene a negociar, nosotros cerramos la carretera. Recomiendo atender estoy.",
+    "segmentos": [
+      {
+        "inicio": 0.0,
+        "fin": 15.3,
+        "texto": "Buenas tardes. Les habla Rubén Chipana, Relacionista del Sector Sabayno de la Unidad Guayda. Acabo de salir de la asamblea extraordinaria de la comunidad campesina Hatun Ayllu, con unos 200 comuneros."
+      },
+      {
+        "inicio": 15.3,
+        "fin": 27.39,
+        "texto": "La junta directiva entregó un memorial, exigen renegociar la servidumbre del tramo de seis kilómetros de la ruta de concentrado que pasa por su territorio, porque el contrato venció en octubre."
+      },
+      {
+        "inicio": 27.39,
+        "fin": 34.47,
+        "texto": "Piden 7,5 millones de soles por 5 años, y además la construcción de un coliseo techado."
+      },
+      {
+        "inicio": 34.47,
+        "fin": 40.08,
+        "texto": "Dan un plazo de cuatro días, si no hay respuesta, el lunes bloquean la vía."
+      },
+      {
+        "inicio": 40.08,
+        "fin": 46.9,
+        "texto": "Estuvo presente el presidente del Frente de Defensa de Antabamba y una radio local transmitió la asamblea."
+      },
+      {
+        "inicio": 46.9,
+        "fin": 49.57,
+        "texto": "El ambiente estuvo muy tenso."
+      },
+      {
+        "inicio": 49.57,
+        "fin": 56.7,
+        "texto": "El presidente dijo, y lo cito, si la empresa no viene a negociar, nosotros cerramos la carretera."
+      },
+      {
+        "inicio": 56.7,
+        "fin": 58.7,
+        "texto": "Recomiendo atender estoy."
+      }
+    ],
+    "duracion_seg": 59.3,
+    "segundos_proceso": 10.1,
+    "modelo": "Whisper small (faster-whisper, int8)",
+    "idioma": "es",
+    "prob_idioma": 1.0
+  },
+  "nota_nueva_esperanza.mp3|small": {
+    "texto": "Hola, soy Doris Rebasa, Relacionista del Sector Parcoy. Reporte de la reunión con la junta directiva del Cacerío Nueva Esperanza. Reclaman el incumplimiento del acuerdo de marzo de 2025. La empresa se comprometió a contratar a 40 pobladores en las contratistas y solo se contrataron 15. Hiden que se contrate a los 25 que faltan y que se les capacite como operadores de maquinaria, más o menos 300.000 soles. Están muy molestos. Dieron un plazo de seis días, sino, harán un paro en la vía de acceso principal. El teniente gobernador respalda el reclamo. Me dijeron, ya no creemos en las actas, queremos ver a la gente trabajando.",
+    "segmentos": [
+      {
+        "inicio": 0.0,
+        "fin": 4.0,
+        "texto": "Hola, soy Doris Rebasa, Relacionista del Sector Parcoy."
+      },
+      {
+        "inicio": 4.0,
+        "fin": 8.3,
+        "texto": "Reporte de la reunión con la junta directiva del Cacerío Nueva Esperanza."
+      },
+      {
+        "inicio": 8.3,
+        "fin": 11.7,
+        "texto": "Reclaman el incumplimiento del acuerdo de marzo de 2025."
+      },
+      {
+        "inicio": 11.7,
+        "fin": 17.0,
+        "texto": "La empresa se comprometió a contratar a 40 pobladores en las contratistas y solo se contrataron 15."
+      },
+      {
+        "inicio": 17.0,
+        "fin": 24.0,
+        "texto": "Hiden que se contrate a los 25 que faltan y que se les capacite como operadores de maquinaria, más o menos 300.000 soles."
+      },
+      {
+        "inicio": 24.0,
+        "fin": 26.0,
+        "texto": "Están muy molestos."
+      },
+      {
+        "inicio": 26.0,
+        "fin": 31.03,
+        "texto": "Dieron un plazo de seis días, sino, harán un paro en la vía de acceso principal."
+      },
+      {
+        "inicio": 31.03,
+        "fin": 33.83,
+        "texto": "El teniente gobernador respalda el reclamo."
+      },
+      {
+        "inicio": 33.83,
+        "fin": 37.83,
+        "texto": "Me dijeron, ya no creemos en las actas, queremos ver a la gente trabajando."
+      }
+    ],
+    "duracion_seg": 38.5,
+    "segundos_proceso": 7.2,
+    "modelo": "Whisper small (faster-whisper, int8)",
+    "idioma": "es",
+    "prob_idioma": 1.0
+  },
+  "nota_puka_rumi.mp3|small": {
+    "texto": "Buenos días, habla Arwen Kawa, Relacionista del Sector Antabamba. Estoy saliendo de la Asamblea Comunal del Anexo Puka Rumi, unas 85 familias. Piden dos cosas. Primero, un coliseo techado, porque la loza que tienen esta rota y los jóvenes no tienen donde hacer deporte. Segundo, becas de estudios técnicos para 12 jóvenes que terminaron el colegio. Ellos calculan unos 3 millones de soles en total. Dicen que la empresa le dio un coliseo a otra comunidad y a ellos no. Dieron un plazo de 10 días, si no hay respuesta, van a marchar hasta la garita de la mina. Estuvo el teniente alcalde del distrito. La tensión es media, pero hay molestia porque se sienten olvidados.",
+    "segmentos": [
+      {
+        "inicio": 0.0,
+        "fin": 5.19,
+        "texto": "Buenos días, habla Arwen Kawa, Relacionista del Sector Antabamba."
+      },
+      {
+        "inicio": 5.19,
+        "fin": 13.58,
+        "texto": "Estoy saliendo de la Asamblea Comunal del Anexo Puka Rumi, unas 85 familias. Piden dos cosas."
+      },
+      {
+        "inicio": 13.58,
+        "fin": 20.58,
+        "texto": "Primero, un coliseo techado, porque la loza que tienen esta rota y los jóvenes no tienen donde hacer deporte."
+      },
+      {
+        "inicio": 20.58,
+        "fin": 29.96,
+        "texto": "Segundo, becas de estudios técnicos para 12 jóvenes que terminaron el colegio. Ellos calculan unos 3 millones de soles en total."
+      },
+      {
+        "inicio": 29.96,
+        "fin": 35.18,
+        "texto": "Dicen que la empresa le dio un coliseo a otra comunidad y a ellos no."
+      },
+      {
+        "inicio": 35.18,
+        "fin": 41.38,
+        "texto": "Dieron un plazo de 10 días, si no hay respuesta, van a marchar hasta la garita de la mina."
+      },
+      {
+        "inicio": 41.38,
+        "fin": 48.76,
+        "texto": "Estuvo el teniente alcalde del distrito. La tensión es media, pero hay molestia porque se sienten olvidados."
+      }
+    ],
+    "duracion_seg": 50.5,
+    "segundos_proceso": 7.4,
+    "modelo": "Whisper small (faster-whisper, int8)",
+    "idioma": "es",
+    "prob_idioma": 1.0
+  },
+  "nota_llaqta_sumaq_whatsapp.mp3|small": {
+    "texto": "Buenas tardes, Ingeniera Norma. Le saluda Florencio, presidente de la comunidad campesina Yacta Sumaq. Le mando este audio porque la gente está preocupada. Desde hace tres semanas el agua del manantial que usamos para tomar sale turbia y creemos que es por los trabajos de la nueva cancha de relaves. Queremos un monitoreo del agua con un laboratorio que no sea de la empresa y un sistema de agua potable para las 260 familias. En la Asamblea del Domingo acordamos que si no hay una respuesta hasta el 30 de noviembre, vamos a tomar medidas. Le pido que venga a la comunidad con un ingeniero. Gracias.",
+    "segmentos": [
+      {
+        "inicio": 0.0,
+        "fin": 12.34,
+        "texto": "Buenas tardes, Ingeniera Norma. Le saluda Florencio, presidente de la comunidad campesina Yacta Sumaq. Le mando este audio porque la gente está preocupada."
+      },
+      {
+        "inicio": 12.34,
+        "fin": 21.62,
+        "texto": "Desde hace tres semanas el agua del manantial que usamos para tomar sale turbia y creemos que es por los trabajos de la nueva cancha de relaves."
+      },
+      {
+        "inicio": 21.62,
+        "fin": 30.54,
+        "texto": "Queremos un monitoreo del agua con un laboratorio que no sea de la empresa y un sistema de agua potable para las 260 familias."
+      },
+      {
+        "inicio": 30.54,
+        "fin": 38.06,
+        "texto": "En la Asamblea del Domingo acordamos que si no hay una respuesta hasta el 30 de noviembre, vamos a tomar medidas."
+      },
+      {
+        "inicio": 38.06,
+        "fin": 41.69,
+        "texto": "Le pido que venga a la comunidad con un ingeniero."
+      },
+      {
+        "inicio": 41.69,
+        "fin": 42.69,
+        "texto": "Gracias."
+      }
+    ],
+    "duracion_seg": 43.5,
+    "segundos_proceso": 5.7,
+    "modelo": "Whisper small (faster-whisper, int8)",
+    "idioma": "es",
+    "prob_idioma": 1.0
+  }
+}

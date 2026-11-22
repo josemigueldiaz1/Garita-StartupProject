@@ -1,0 +1,14 @@
+caso,fuente,extractor,costo_usd,comunidad,comunidad_obtenido,monto,monto_obtenido,moneda,moneda_obtenido,plazo_dias,plazo_dias_obtenido,medida,medida_obtenido,base,base_obtenido,solucion,solucion_obtenido
+audio_hatun_ayllu,audio,reglas,0.0,True,WAYRA-04,True,7500000.0,True,PEN,True,4.0,True,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,"['TIE-SERVIDUMBRE', 'DEP-COLISEO']"
+audio_nueva_esperanza,audio,reglas,0.0,True,QORI-01,True,300000.0,True,PEN,True,6.0,True,Ultimátum con fecha,True,Incumplimiento de un acuerdo previo,True,"['EMP-CAPACITA', 'EMP-EMPLEO']"
+audio_puka_rumi,audio,reglas,0.0,True,WAYRA-03,True,3000000.0,True,PEN,True,10.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,"['DEP-COLISEO', 'EDU-BECA-TEC']"
+audio_llaqta_sumaq,audio,reglas,0.0,True,YURAQ-04,True,,True,,True,9.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AGU-MONITOREO', 'AGU-POTABLE']"
+memorial_mayu_pata,ocr,reglas,0.0,True,YURAQ-06,True,4500000.0,True,PEN,True,15.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['CON-ANTENA', 'INF-CAMINO']"
+texto_inti_pampa,texto,reglas,0.0,True,WAYRA-05,True,2000000.0,True,USD,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['INF-PISTAS']
+texto_yana_orqo,texto,reglas,0.0,True,WAYRA-06,True,,True,,True,14.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,['CON-ANTENA']
+texto_ichu_pampa,texto,reglas,0.0,True,QORI-04,True,,True,,True,,True,Medida en curso,True,Incumplimiento de un acuerdo previo,True,['AGU-POTABLE']
+texto_santa_rosa,texto,reglas,0.0,True,QORI-02,True,150000.0,True,USD,True,24.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,False,['SAL-POSTA']
+texto_ankas_qocha,texto,reglas,0.0,True,YURAQ-01,True,,True,,True,5.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,False,['EMP-PRODUCTIVO']
+texto_chaska,texto,reglas,0.0,True,YURAQ-05,True,400000.0,True,PEN,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['EDU-BECA-TEC']
+texto_sachapata,texto,reglas,0.0,True,YURAQ-02,True,420000.0,True,USD,True,20.0,True,Ninguna,True,Derecho territorial o servidumbre,True,['TIE-SERVIDUMBRE']
+texto_mayupata,texto,reglas,0.0,True,WAYRA-07,True,1500000.0,True,PEN,True,9.0,True,Ninguna,False,Expectativa de beneficios o desarrollo,True,['RIE-SISTEMA']

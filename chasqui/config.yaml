@@ -1,0 +1,178 @@
+# =============================================================================
+#  CHASQUI — configuracion
+#
+#  Ningun parametro vive en el codigo: supuestos del modelo, niveles de aprobacion,
+#  fuentes y precios se cambian aqui y el pipeline y la app los leen.
+#
+#  Cada cifra lleva su tipo de dato:
+#    fuente    -> viene de una fuente publica citada (con link)
+#    calculado -> lo calcula Chasqui a partir de datos oficiales (OECE, BCRP, INEI)
+#    supuesto  -> supuesto del modelo, editable; debe reemplazarse por el dato de la mina
+#    sintetico -> dato ficticio para el demo
+# =============================================================================
+
+proyecto:
+  nombre: "Chasqui"
+  one_liner: >-
+    Llevamos la voz de las comunidades a la mesa del gerente en horas, no en semanas:
+    el relacionista graba un audio en terreno, la IA lo transcribe y lo convierte en una
+    peticion con solucion, costo real y riesgo, y la decision llega a quien puede tomarla.
+  autor: "Jose Miguel Diaz"
+  empresa_demo: "Andes Minerales S.A."   # ficticia
+  repo: "https://github.com/josemigueldiaz1/Garita-StartupProject/tree/main/chasqui"
+
+rutas:
+  raw: "data/raw"              # descargas crudas (no se versionan)
+  processed: "data/processed"  # tablas listas para la app (se versionan: modo demo)
+  manual: "data/manual"        # catalogo base y fuentes curadas a mano
+  demo: "data/demo"            # audios y documentos sinteticos para el demo
+  db: "data/db"                # base SQLite del demo (no se versiona)
+  logs: "logs"
+
+red:
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chasqui/0.1 (proyecto academico UP)"
+  segundos_entre_peticiones: 1.0
+  timeout_seg: 300
+  reintentos: 3
+
+# -----------------------------------------------------------------------------
+#  OECE (contrataciones abiertas, estandar OCDS): costo real de obras y bienes
+#  Misma API que Garita. Se leen 12 meses de procesos y se clasifican las obras y
+#  compras que corresponden a cada solucion del catalogo (losa, coliseo, agua...).
+# -----------------------------------------------------------------------------
+oece:
+  api_base: "https://contratacionesabiertas.oece.gob.pe/api/v1"
+  fuente: "seace_v3"
+  formato: "csv_es"
+  registro: "https://contratacionesabiertas.oece.gob.pe/api/v1/record/{ocid}"
+  meses:
+    - {anio: 2025, mes: "11"}
+    - {anio: 2025, mes: "12"}
+    - {anio: 2026, mes: "01"}
+    - {anio: 2026, mes: "02"}
+    - {anio: 2026, mes: "03"}
+    - {anio: 2026, mes: "04"}
+    - {anio: 2026, mes: "05"}
+    - {anio: 2026, mes: "06"}
+    - {anio: 2026, mes: "07"}
+    - {anio: 2026, mes: "08"}
+    - {anio: 2026, mes: "09"}
+    - {anio: 2026, mes: "10"}
+  monto_min_pen: 30000          # debajo: reparaciones menores que no son la solucion completa
+  monto_max_pen: 60000000       # encima: hospitales regionales y carreteras nacionales
+  minimo_casos_departamento: 5  # si hay menos, se usa la mediana nacional
+
+# -----------------------------------------------------------------------------
+#  BCRP: tipo de cambio interbancario (venta), serie diaria PD04640PD
+# -----------------------------------------------------------------------------
+bcrp:
+  api: "https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PD04640PD/json/{desde}/{hasta}"
+  serie: "PD04640PD"
+  pagina: "https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html"
+  tipo_cambio_respaldo: 3.75    # supuesto, solo si la API no responde
+
+# -----------------------------------------------------------------------------
+#  Voz (sesion 13): Whisper abierto que corre en el servidor, sin API de pago
+# -----------------------------------------------------------------------------
+voz:
+  modelo: "small"               # tiny | base | small (faster-whisper, int8 en CPU)
+  modelos_disponibles: ["small", "base"]   # small acierta mas; base es ~40 % mas rapido
+  idioma: "es"
+  beam_size: 5
+  vad: true                     # no le manda silencio al modelo: evita frases inventadas
+  max_minutos: 10               # notas de voz mas largas se recortan
+  vocabulario: >-
+    Nota de campo de relaciones comunitarias de una minera en el Peru. Palabras frecuentes:
+    asamblea comunal, junta directiva, memorial, acta, servidumbre, comuneros, faena,
+    becas, losa deportiva, coliseo, posta de salud, agua potable, reservorio, riego,
+    antena, internet, Frente de Defensa, paro, bloqueo, mesa de dialogo.
+
+# -----------------------------------------------------------------------------
+#  LLM (sesion 08): DeepSeek con el cliente de OpenAI, salida JSON y Pydantic
+# -----------------------------------------------------------------------------
+llm:
+  modelo: "deepseek-chat"
+  base_url: "https://api.deepseek.com"
+  temperatura: 0.0
+  max_tokens: 1800
+  timeout_seg: 60
+  tope_usd_defecto: 2.00        # se cambia con CHASQUI_TOPE_USD en .env o en Secrets
+
+costos:
+  verificado_el: "2026-09-20"   # mismos precios que Garita
+  fuente: "https://api-docs.deepseek.com/quick_start/pricing"
+  horas_pico_utc:
+    - {desde: "01:00", hasta: "04:00"}
+    - {desde: "06:00", hasta: "10:00"}
+  solo_dias_habiles: true
+  precios_por_millon:
+    pico:  {entrada_cache_hit: 0.006, entrada_cache_miss: 0.30, salida: 1.20}
+    valle: {entrada_cache_hit: 0.003, entrada_cache_miss: 0.15, salida: 0.60}
+  archivo_log: "logs/costos_llm.csv"
+
+# -----------------------------------------------------------------------------
+#  Modelo de riesgo de paralizacion (supuestos del demo, editables en la app)
+# -----------------------------------------------------------------------------
+riesgo:
+  pesos:                        # suman 1; cada factor va de 0 a 1
+    medida: 0.24                # medida de fuerza anunciada o en curso
+    tension: 0.16               # tension reportada por el relacionista (1 a 5)
+    plazo: 0.14                 # cercania del plazo que dio la comunidad
+    base: 0.14                  # base del reclamo (incumplimiento pesa mas)
+    historial: 0.12             # paralizaciones de la comunidad en 24 meses
+    control: 0.10               # control sobre un activo critico (via, agua)
+    externos: 0.06              # frentes de defensa, autoridades, ONG, prensa
+    zona: 0.04                  # conflictos oficiales del departamento (Defensoria)
+  umbral_critico: 70
+  umbral_alto: 50
+  umbral_medio: 30
+  duracion_media_paro_dias: 5   # supuesto: duracion tipica de una paralizacion
+  factor_contagio: 1.5          # cada US$ pagado sobre la banda de precedentes se replica
+
+# -----------------------------------------------------------------------------
+#  Decision: matriz de delegacion, plazos (SLA) y fondo pre-aprobado en terreno
+# -----------------------------------------------------------------------------
+decision:
+  # Quien decide depende del MONTO; cuanto tiempo tiene depende del RIESGO.
+  niveles:
+    - {nivel: 1, rol: "Superintendente de Relaciones Comunitarias", max_usd: 50000}
+    - {nivel: 2, rol: "Gerente de Asuntos Corporativos", max_usd: 1000000}
+    - {nivel: 3, rol: "Comité de Gerencia General", max_usd: null}
+  sla_por_riesgo_h:             # plazo para decidir; si vence, la peticion sube un nivel sola
+    Crítico: 12
+    Alto: 24
+    Medio: 48
+    Bajo: 96
+  tope_terreno_usd: 30000       # el relacionista compromete en el acto hasta este monto
+  categorias_terreno: ["Educacion", "Salud", "Empleo y desarrollo economico", "Deporte y recreacion"]
+  anios_horizonte: 5            # costo total de una solucion: inversion + 5 anios de operacion
+
+# -----------------------------------------------------------------------------
+#  Caso de negocio (supuestos editables)
+# -----------------------------------------------------------------------------
+negocio:
+  dias_respuesta_hoy: 30        # supuesto: registro -> respuesta sin Chasqui
+  dias_paralizacion_previstos: 12   # supuesto: dias de paro al anio que la mina ya presupuesta
+  fraccion_por_demora: 0.5      # supuesto: parte de esos dias que se origina en respuestas tardias
+  costo_chasqui_anual_usd: 180000   # supuesto: licencia + implementacion + soporte
+  costo_dia_referencia_usd: 9500000 # fuente: Las Bambas, por dia sin exportar
+  costo_dia_fuente: "https://elcomercio.pe/economia/perdidas-de-las-bambas-llegan-a-us-95-millones-diarios-noticia/"
+
+# -----------------------------------------------------------------------------
+#  Personal en terreno (supuestos editables)
+# -----------------------------------------------------------------------------
+personal:
+  horas_campo_semana: 30        # horas de visita de un relacionista (el resto: oficina, autoridades, informes)
+  horas_reunion: 3              # una asamblea o reunion con la junta
+  horas_registro_antes: 2.0     # pasar a limpio, escribir el informe y enviarlo (sin Chasqui)
+  horas_registro_chasqui: 0.2   # grabar el audio y revisar la ficha
+  velocidad_kmh: 25             # trocha afirmada en sierra
+  sinuosidad: 1.5               # km por carretera por cada km en linea recta
+  visitas_semana:               # visitas que necesita una comunidad segun su riesgo
+    Crítico: 3
+    Alto: 2
+    Medio: 1
+    Bajo: 0.5
+  visitas_seguimiento: 0.5      # visitas extra por semana por cada peticion abierta o compromiso vencido
+  utilizacion_objetivo: 0.75    # sobre 0.85 la cola de visitas crece sin control
+  costo_relacionista_anual_usd: 42000   # supuesto: sueldo, viaticos y camioneta compartida

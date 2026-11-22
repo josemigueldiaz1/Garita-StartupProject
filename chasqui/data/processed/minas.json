@@ -1,0 +1,100 @@
+[
+  {
+    "id": "WAYRA",
+    "nombre": "Unidad Wayra",
+    "mineral": "Cobre",
+    "departamento": "APURIMAC",
+    "provincia": "ANTABAMBA",
+    "centro_distrito": "HUAQUIRCA",
+    "oficina_distrito": "ANTABAMBA",
+    "costo_dia_usd": 3100000,
+    "costo_dia_nota": "120 mil t de cobre fino al año a US$ 9,500 por t, entre 365 días.",
+    "fondo_social_anual_usd": 6000000,
+    "sectores": {
+      "A": {
+        "nombre": "Sector Antabamba",
+        "relacionistas": [
+          "Marleny Huamaní",
+          "Edwin Ccahua"
+        ]
+      },
+      "B": {
+        "nombre": "Sector Sabaino",
+        "relacionistas": [
+          "Rubén Chipana"
+        ]
+      }
+    },
+    "lat": -14.351964705882352,
+    "lon": -72.7639294117647,
+    "oficina_lat": -14.515925000000001,
+    "oficina_lon": -72.75685833333333,
+    "conflictos_departamento": 12,
+    "conflictos_activos": 7
+  },
+  {
+    "id": "QORI",
+    "nombre": "Unidad Qori",
+    "mineral": "Oro",
+    "departamento": "LA LIBERTAD",
+    "provincia": "PATAZ",
+    "centro_distrito": "PARCOY",
+    "oficina_distrito": "PARCOY",
+    "costo_dia_usd": 1450000,
+    "costo_dia_nota": "150 mil onzas de oro al año a US$ 3,500 por onza, entre 365 días.",
+    "fondo_social_anual_usd": 3000000,
+    "sectores": {
+      "A": {
+        "nombre": "Sector Parcoy",
+        "relacionistas": [
+          "Julio Alvarado",
+          "Doris Rebaza"
+        ]
+      },
+      "B": {
+        "nombre": "Sector Chillia-Huayo",
+        "relacionistas": [
+          "Wilmer Sánchez"
+        ]
+      }
+    },
+    "lat": -7.990142857142858,
+    "lon": -77.49457142857143,
+    "oficina_lat": -7.990142857142858,
+    "oficina_lon": -77.49457142857143,
+    "conflictos_departamento": 5,
+    "conflictos_activos": 4
+  },
+  {
+    "id": "YURAQ",
+    "nombre": "Unidad Yuraq",
+    "mineral": "Zinc, plomo y plata",
+    "departamento": "ANCASH",
+    "provincia": "BOLOGNESI",
+    "centro_distrito": "HUALLANCA",
+    "oficina_distrito": "CHIQUIAN",
+    "costo_dia_usd": 1100000,
+    "costo_dia_nota": "Ventas de concentrados por unos US$ 400 M al año, entre 365 días.",
+    "fondo_social_anual_usd": 2500000,
+    "sectores": {
+      "A": {
+        "nombre": "Sector Huallanca",
+        "relacionistas": [
+          "Teófilo Ramírez"
+        ]
+      },
+      "B": {
+        "nombre": "Sector Chiquián",
+        "relacionistas": [
+          "Norma Valverde"
+        ]
+      }
+    },
+    "lat": -9.901157142857143,
+    "lon": -76.94176666666667,
+    "oficina_lat": -10.182199999999998,
+    "oficina_lon": -77.17223571428572,
+    "conflictos_departamento": 16,
+    "conflictos_activos": 13
+  }
+]
