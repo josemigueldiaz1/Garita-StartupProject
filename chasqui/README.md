@@ -2,7 +2,7 @@
 
 > **Llevamos la voz de las comunidades a la mesa del gerente en horas, no en semanas: el relacionista graba un audio en la asamblea, la IA lo transcribe y lo convierte en una petición con su solución, su costo real y su riesgo, y la ficha llega a quien tiene autoridad para decidir.**
 
-**Demo:** pendiente de publicar en Streamlit Community Cloud (ver [Publicarlo](#publicarlo-en-streamlit-community-cloud)) · **Corre en local:** ver [Cómo correrlo](#cómo-correrlo)
+**Demo:** https://josemigueldiaz1-garita-startupproject-chasquiapp-szh47l.streamlit.app/ · **Corre en local:** ver [Cómo correrlo](#cómo-correrlo)
 
 Segundo proyecto de este repositorio, independiente de [Garita](../README.md) (la página de licitación de seguridad privada): vive solo en esta carpeta, con su propia app, datos, pruebas y dependencias. Los chasquis eran los mensajeros del Tahuantinsuyo, que llevaban la información de posta en posta a lo largo del Qhapaq Ñan; el ícono 📯 evoca el pututo con que anunciaban su llegada.
 
