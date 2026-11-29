@@ -80,8 +80,8 @@ paginas = {
         st.Page("paginas/personal.py", title="Personal en terreno", icon="👥", url_path="personal"),
         st.Page("paginas/sugeridas.py", title="Soluciones sugeridas", icon="💡", url_path="sugeridas"),
     ],
-    "Chasqui": [
-        st.Page("paginas/como.py", title="Cómo funciona", icon="🔄", url_path="como-funciona"),
+    "Ajustes": [
+        st.Page("paginas/configuracion.py", title="Configuración", icon="⚙️", url_path="configuracion"),
     ],
 }
 nav = st.navigation(paginas)

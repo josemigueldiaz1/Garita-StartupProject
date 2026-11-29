@@ -169,7 +169,7 @@ with g1:
     dff = pd.DataFrame([{"factor": FACTORES[k], "puntos": v} for k, v in r.aportes.items()])
     st.altair_chart(ui.barras_h(dff, "puntos", "factor", "Puntos del índice (total 100)", ".1f", alto=240),
                     width="stretch")
-    ui.nota("📐 Pesos del modelo, editables en 'Cómo funciona'. El factor de zona usa los conflictos que la "
+    ui.nota("📐 Pesos del modelo, editables en Configuración. El factor de zona usa los conflictos que la "
             "Defensoría del Pueblo registra en el departamento (✅ fuente).")
 
 # --- 05.13 Grafico: cuanto cuesta esperar

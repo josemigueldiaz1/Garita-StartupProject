@@ -22,16 +22,16 @@ Segundo proyecto de este repositorio, independiente de [Garita](../README.md) (l
 
 ## 2. Qué hace cada página
 
-| Página | Qué responde | Encargo |
-|---|---|---|
-| 🎙️ **Registro en terreno** | Grabar con el micrófono, subir la nota de voz de WhatsApp, fotografiar el memorial o escribir. Chasqui transcribe, entiende, costea y enruta en ~8 segundos; el relacionista revisa y envía. Si cabe en el fondo pre-aprobado, se compromete en el acto. | 4.5 (paso 1 y 2) + audios |
-| 📥 **Decidir hoy** | La bandeja del que decide, ordenada por lo que cuesta cada día de espera, con plazos que escalan solos, el tiempo de registro a decisión y los compromisos vencidos. | 4.5 (paso 3) |
-| ⚖️ **Ficha de decisión** | Una página: la frase que resume todo, lo que dijo la comunidad (con el audio y la transcripción), la solución y su costo por componente, ¿cuánto es justo? (pedido vs. costo real vs. precedentes), por qué ese riesgo, cuánto cuesta esperar, opciones con valor neto, recomendación con su porqué, mandato, aprobar con un clic, avisar por WhatsApp y descargar la ficha y la carta en Word. | 4.5 (paso 3) |
-| 🗺️ **Plan y mapa por mina** | Para cada unidad: mapa con la pobreza real de cada distrito y cada comunidad con su solución y costo; el plan (compromisos vencidos, peticiones abiertas y brechas de la línea base) contra el fondo social del año; descarga en Excel. | 4.2 |
-| 📚 **Catálogo de soluciones** | 38 soluciones en 9 categorías (educación, salud, agua, infraestructura hasta una "nueva ciudad", deporte, conectividad, empleo, ambiente, tierras) con inversión, equipamiento y operación; la distribución de obras reales detrás de cada mediana; calculadora. | 4.1 |
-| 👥 **Personal en terreno** | Por sector: ocupación del equipo, días que tarda en registrarse lo que pasa en la comunidad prioritaria y cuántos relacionistas faltan (teoría de colas, Erlang C). | 4.4 |
-| 💡 **Soluciones sugeridas** | Lo que conviene hacer primero en las tres unidades con sus números, y el caso de negocio con supuestos editables y la tabla de fuentes. | 4.3 |
-| 🔄 **Cómo funciona** | El flujo, el modelo, ajustes (pesos del riesgo, costo por día de cada unidad), límites y reinicio del demo. | 4.5 |
+| Página | Qué hace |
+|---|---|
+| 🎙️ **Registro en terreno** | Grabar con el micrófono, subir la nota de voz de WhatsApp, fotografiar el memorial o escribir. Chasqui transcribe, entiende, costea y enruta en segundos; el relacionista revisa y envía. Si cabe en el fondo pre-aprobado, se compromete en el acto. |
+| 📥 **Decidir hoy** | La bandeja del que decide, ordenada por lo que cuesta cada día de espera, con plazos que escalan solos, el tiempo de registro a decisión y los compromisos vencidos. |
+| ⚖️ **Ficha de decisión** | Una página: la frase que resume todo, lo que dijo la comunidad (con el audio y la transcripción), la solución y su costo por componente, ¿cuánto es justo? (pedido vs. costo real vs. precedentes), por qué ese riesgo, cuánto cuesta esperar, opciones con valor neto, recomendación con su porqué, mandato, aprobar con un clic, avisar por WhatsApp y descargar la ficha y la carta en Word. |
+| 🗺️ **Plan y mapa por mina** | Para cada unidad: mapa con la pobreza real de cada distrito y cada comunidad con su solución y costo; el plan (compromisos vencidos, peticiones abiertas y brechas de la línea base) contra el fondo social del año; descarga en Excel. |
+| 📚 **Catálogo de soluciones** | 38 soluciones en 9 categorías (educación, salud, agua, infraestructura hasta una "nueva ciudad", deporte, conectividad, empleo, ambiente, tierras) con inversión, equipamiento y operación; la distribución de obras reales detrás de cada mediana; calculadora. |
+| 👥 **Personal en terreno** | Por sector: ocupación del equipo, días que tarda en registrarse lo que pasa en la comunidad prioritaria y cuántos relacionistas faltan (teoría de colas, Erlang C). |
+| 💡 **Soluciones sugeridas** | Lo que conviene hacer primero en las tres unidades con sus números, y el caso de negocio con supuestos editables y la tabla de fuentes. |
+| ⚙️ **Configuración** | Costo por día de paralización de cada unidad, pesos del riesgo y reinicio del demo. |
 
 | Bandeja «Decidir hoy» | Ficha de decisión | ¿Cuánto es justo? |
 |---|---|---|
@@ -44,7 +44,7 @@ Segundo proyecto de este repositorio, independiente de [Garita](../README.md) (l
 ## 3. El audio: de la nota de voz a la ficha sin transcribir
 
 - **Entradas:** micrófono del celular o la laptop (`st.audio_input`), o un archivo: `.opus`/`.ogg` de WhatsApp, `.m4a` del iPhone, `.mp3`, `.wav`, `.webm` y más (PyAV los lee sin instalar ffmpeg).
-- **Modelo:** Whisper *small* (OpenAI, licencia MIT) con **faster-whisper** en CPU e int8, el mismo de la sesión 13 del curso. Corre **en el servidor de la app**: el audio de una asamblea no se manda a otro proveedor ni cuesta por minuto. Se descarga una vez de Hugging Face (~480 MB) y la app lo precalienta al arrancar.
+- **Modelo:** Whisper *small* (OpenAI, licencia MIT) con **faster-whisper** en CPU e int8. Corre **en el servidor de la app**: el audio de una asamblea no se manda a otro proveedor ni cuesta por minuto. Se descarga una vez de Hugging Face (~480 MB) y la app lo precalienta al arrancar.
 - **Contra las alucinaciones:** detector de voz (VAD) para no mandarle silencio a Whisper, y un vocabulario con los nombres de comunidades, sectores y relacionistas para que los escriba bien.
 - **Nombres quechuas mal transcritos:** Whisper escribe "Yacta Sumaq" cuando dijeron "Llaqta Sumaq". Chasqui compara los nombres con una escritura fonética simplificada (ll→y, q→k…) y rapidfuzz, y la comunidad se identifica igual, en cualquiera de las tres unidades.
 - **Medido:** en las 4 notas de voz del demo, Whisper small tiene **3.0 % de error por palabra** (base: 4.6 %) y transcribe 192 s de audio en 28 s en una laptop.
@@ -57,9 +57,9 @@ Cada cifra de la app lleva su tipo: ✅ fuente · 🔎 calculado de datos oficia
 |---|---|---|
 | Costo de obras (losa, coliseo, grass, parque, colegio, posta, agua, riego, camino, puente, local comunal, pistas, electrificación) | 🔎 calculado | Mediana de **8,282 obras** contratadas por el Estado entre nov. 2025 y oct. 2026, leídas de la [API OCDS del OECE](https://contratacionesabiertas.oece.gob.pe/api/v1/files) y clasificadas por tipo ([`pipeline/oece_costos.py`](pipeline/oece_costos.py)) |
 | Tipo de cambio (S/ 3.440 por US$) | ✅ fuente | [BCRP, serie PD04640PD](https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html), promedio de 30 días al 19/11/2026 |
-| Pobreza monetaria de los 35 distritos del mapa | ✅ fuente | INEI, tomado del [dataset del curso en Hugging Face](https://huggingface.co/datasets/aquiro1994/ds-python-up) (sesión 06) |
+| Pobreza monetaria de los 35 distritos del mapa | ✅ fuente | INEI, mapa de pobreza distrital ([copia en Hugging Face](https://huggingface.co/datasets/aquiro1994/ds-python-up)) |
 | Conflictos sociales por departamento | ✅ fuente | Defensoría del Pueblo, reporte N.° 269 (agosto 2026), ya leído por Garita en este repositorio |
-| Límites distritales | ✅ fuente | GeoJSON de la sesión 06 del curso |
+| Límites distritales | ✅ fuente | Límites distritales simplificados del INEI (GeoJSON) |
 | Pérdida de un día sin exportar (referencia) | ✅ fuente | Las Bambas, US$ 9.5 M por día ([El Comercio](https://elcomercio.pe/economia/perdidas-de-las-bambas-llegan-a-us-95-millones-diarios-noticia/)) |
 | Incumplimiento de acuerdos | ✅ fuente | La Defensoría advirtió que cerca de la mitad de los acuerdos en conflictos sociales no se habían cumplido ([Informe Defensorial N.° 187](https://www.defensoria.gob.pe/wp-content/uploads/2022/06/INFORME-Defensorial-187-Conflictos-sociales-y-cumplimiento-de-acuerdos.pdf)) |
 | Becas, ambulancia, antena, WiFi, paneles, viviendas, capacitación, servidumbre… | 📐 supuesto | Cada uno con su razonamiento en [`data/manual/catalogo.yaml`](data/manual/catalogo.yaml) (p. ej. beca técnica: pensión S/ 400 × 10 + manutención de una RMV × 12 + materiales) |
@@ -89,48 +89,44 @@ Cada cifra de la app lleva su tipo: ✅ fuente · 🔎 calculado de datos oficia
 - **Quién decide:** el monto (hasta US$ 30 mil en terreno con fondo pre-aprobado; superintendente hasta US$ 50 mil; gerente hasta US$ 1 M; comité por encima o si supera el fondo social). El plazo depende del riesgo: 12 h crítico, 24 h alto, 48 h medio, 4 días bajo; si vence, **sube de nivel solo**.
 - **Obras por Impuestos (Ley 29230):** la ficha avisa cuando una obra pública se puede ejecutar así, para recuperarla como crédito contra el impuesto a la renta.
 
-**Qué mejora frente a PUENTE** (la propuesta anterior): registro por **audio, foto o texto** en vez de solo texto pegado; **costo real** de cada solución con datos del OECE; recomendación por **mérito y costo**, no por valor neto del riesgo; **plan y mapa** por mina con datos reales de pobreza; **personal en terreno** con teoría de colas; **escalamiento automático**; detección de comunidad tolerante a errores de transcripción; MCP y skill para usar los datos desde Claude; pruebas y evaluación medida.
-
 ## 6. Arquitectura
 
 ```mermaid
 flowchart LR
     subgraph Terreno
-        A[🎙️ Nota de voz<br/>micrófono o WhatsApp] --> W[Whisper small<br/>faster-whisper · sesión 13]
-        F[📄 Foto o PDF<br/>del memorial] --> O[RapidOCR + PyMuPDF<br/>sesión 10]
+        A[🎙️ Nota de voz<br/>micrófono o WhatsApp] --> W[Whisper small<br/>faster-whisper]
+        F[📄 Foto o PDF<br/>del memorial] --> O[RapidOCR + PyMuPDF]
         T[⌨️ Texto]
     end
-    W --> X[LLM DeepSeek JSON + Pydantic<br/>o reglas · sesión 08]
+    W --> X[LLM DeepSeek JSON + Pydantic<br/>+ Python para fechas y amenazas]
     O --> X
     T --> X
     subgraph Pipeline offline · run_all.py
-        OE[API OCDS del OECE<br/>8,282 obras · sesión 03] --> K[(Catálogo<br/>38 soluciones)]
+        OE[API OCDS del OECE<br/>8,282 obras] --> K[(Catálogo<br/>38 soluciones)]
         BC[API del BCRP<br/>tipo de cambio] --> K
-        HF[Hugging Face<br/>pobreza INEI · sesión 09] --> G[(Territorio<br/>GeoJSON · sesión 06)]
+        HF[Pobreza distrital INEI] --> G[(Territorio<br/>GeoJSON)]
         DF[Defensoría<br/>vía Garita] --> G
-        TTS[edge-tts<br/>sesión 15] --> DM[Audios de ejemplo]
+        TTS[edge-tts] --> DM[Audios de ejemplo]
     end
     X --> M[Motor: costo, riesgo,<br/>opciones, mandato, ruta]
     K --> M
     G --> M
     M --> DB[(SQLite del demo)]
-    DB --> APP[App Streamlit · sesión 05<br/>bandeja, ficha, plan, catálogo, personal]
-    DB --> MCP[MCP chasqui · sesión 04] --> SK[Skill preparar-negociacion · sesión 16]
+    DB --> APP[App Streamlit<br/>bandeja, ficha, plan, catálogo, personal]
+    DB --> MCP[MCP chasqui] --> SK[Skill preparar-negociacion]
 ```
 
-| Herramienta | Para qué | Dónde |
+| Componente | Para qué | Dónde |
 |---|---|---|
-| Whisper con faster-whisper (13) | Voz → texto en el servidor, VAD y vocabulario | [`motor/voz.py`](motor/voz.py) |
-| LLM con salida estructurada (08) | Texto → petición en JSON validado con Pydantic, con un reintento; tope de gasto | [`motor/esquemas.py`](motor/esquemas.py), [`motor/llm.py`](motor/llm.py), [`motor/extraccion.py`](motor/extraccion.py) |
-| Document AI (10) | Triaje texto/imagen y OCR del memorial | [`motor/documentos.py`](motor/documentos.py) |
-| Scraping y APIs (03) | Costo real de obras (OECE) y tipo de cambio (BCRP) | [`pipeline/oece_costos.py`](pipeline/oece_costos.py), [`pipeline/tipo_cambio.py`](pipeline/tipo_cambio.py) |
-| Hugging Face (09) | Pobreza distrital del dataset del curso; pesos de Whisper | [`pipeline/territorio.py`](pipeline/territorio.py) |
-| Geoespacial (06) | Distritos reales con su pobreza, minas y comunidades en Folium | [`pipeline/territorio.py`](pipeline/territorio.py), [`paginas/plan.py`](paginas/plan.py) |
-| Dashboards (05) | La app de 8 páginas con navegación por rol | [`app.py`](app.py), [`paginas/`](paginas/), [`ui.py`](ui.py) |
-| Del texto a la voz (15) | Notas de voz de ejemplo con voces sintéticas peruanas | [`pipeline/demo_medios.py`](pipeline/demo_medios.py) |
-| MCP (04) | "Chasqui para Claude": 7 herramientas de solo lectura | [`mcp_chasqui/server.py`](mcp_chasqui/server.py) |
-| Skills (16) | Método para preparar una negociación con el MCP | [`skills/preparar-negociacion/SKILL.md`](skills/preparar-negociacion/SKILL.md) |
-| Despliegue y evaluación (12) | Streamlit Cloud, 22 pruebas, WER y extracción contra casos etiquetados | [`tests/`](tests/), [`eval/evaluar.py`](eval/evaluar.py) |
+| Whisper con faster-whisper | Voz → texto en el servidor, con detector de voz y vocabulario | [`motor/voz.py`](motor/voz.py) |
+| LLM con salida estructurada | Texto → petición en JSON validado con Pydantic; Python recalcula fechas y revisa amenazas; tope de gasto | [`motor/esquemas.py`](motor/esquemas.py), [`motor/llm.py`](motor/llm.py), [`motor/extraccion.py`](motor/extraccion.py) |
+| OCR | Triaje texto/imagen y lectura del memorial | [`motor/documentos.py`](motor/documentos.py) |
+| Datos abiertos | Costo real de obras (OECE) y tipo de cambio (BCRP) | [`pipeline/oece_costos.py`](pipeline/oece_costos.py), [`pipeline/tipo_cambio.py`](pipeline/tipo_cambio.py) |
+| Territorio y mapas | Distritos reales con su pobreza, minas y comunidades en Folium | [`pipeline/territorio.py`](pipeline/territorio.py), [`paginas/plan.py`](paginas/plan.py) |
+| App | 8 páginas con navegación por rol | [`app.py`](app.py), [`paginas/`](paginas/), [`ui.py`](ui.py) |
+| Voces de ejemplo | Notas de voz sintéticas peruanas para probar el flujo | [`pipeline/demo_medios.py`](pipeline/demo_medios.py) |
+| Chasqui para Claude | Servidor MCP con 7 herramientas de solo lectura y una skill para preparar negociaciones | [`mcp_chasqui/server.py`](mcp_chasqui/server.py), [`skills/preparar-negociacion/SKILL.md`](skills/preparar-negociacion/SKILL.md) |
+| Calidad | 24 pruebas automáticas y evaluación de transcripción y extracción | [`tests/`](tests/), [`eval/evaluar.py`](eval/evaluar.py) |
 
 ## 7. Evaluación
 
@@ -186,7 +182,7 @@ Streamlit Cloud usa el `requirements.txt` y el `.streamlit/config.toml` de esta 
 
 ## Límites y hoja de ruta
 
-- **Quechua y aimara:** Whisper no los transcribe bien; el flujo del demo es la nota de voz del relacionista en castellano. MMS de Meta (sesión 13) sí los cubre, pero su licencia es no comercial.
+- **Quechua y aimara:** Whisper no los transcribe bien; el flujo del demo es la nota de voz del relacionista en castellano. El modelo MMS de Meta sí los cubre, pero su licencia es no comercial.
 - **WhatsApp directo:** hoy la ficha se avisa con un enlace de WhatsApp; un piloto conecta WhatsApp Business para que las notas de voz entren solas.
 - **Quién habla:** la separación de hablantes (pyannote) no corre en Streamlit Cloud.
 - **Base de datos:** SQLite para el demo; PostgreSQL para un piloto.

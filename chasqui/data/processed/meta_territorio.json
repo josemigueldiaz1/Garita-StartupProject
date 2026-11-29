@@ -3,7 +3,7 @@
   "minas": 3,
   "distritos_en_mapa": 35,
   "pobreza": {
-    "fuente": "INEI · pobreza monetaria distrital (dataset del curso, sesión 06)",
+    "fuente": "INEI · pobreza monetaria distrital",
     "url": "https://huggingface.co/datasets/aquiro1994/ds-python-up/blob/main/_data/Folium/Poverty.csv",
     "tipo_dato": "fuente"
   },
@@ -20,9 +20,9 @@
     "tipo_dato": "fuente"
   },
   "limites": {
-    "fuente": "Límites distritales simplificados (sesión 06 del curso)",
+    "fuente": "Límites distritales simplificados (INEI)",
     "url": "https://raw.githubusercontent.com/d2cml-ai/Data-Science-Python/main/sessions/06-geoespacial/lab/Data/peru_distrital_simple.geojson",
     "tipo_dato": "fuente"
   },
-  "fecha_corte": "2026-11-21"
+  "fecha_corte": "2026-11-29"
 }

@@ -184,11 +184,11 @@ def ejecutar(cfg: Config | None = None) -> dict:
     (cfg.processed_dir / "distritos_zona.geojson").write_text(json.dumps(geo, ensure_ascii=False), encoding="utf-8")
     meta = {
         "comunidades": int(len(com)), "minas": len(minas), "distritos_en_mapa": len(geo["features"]),
-        "pobreza": {"fuente": "INEI · pobreza monetaria distrital (dataset del curso, sesión 06)",
+        "pobreza": {"fuente": "INEI · pobreza monetaria distrital",
                     "url": f"https://huggingface.co/datasets/{HF_REPO}/blob/main/{HF_POBREZA}",
                     "tipo_dato": "fuente"},
         "defensoria": defensoria | {"tipo_dato": "fuente"},
-        "limites": {"fuente": "Límites distritales simplificados (sesión 06 del curso)", "url": URL_DISTRITOS,
+        "limites": {"fuente": "Límites distritales simplificados (INEI)", "url": URL_DISTRITOS,
                     "tipo_dato": "fuente"},
         "fecha_corte": date.today().isoformat(),
     }
