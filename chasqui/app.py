@@ -25,6 +25,13 @@ AQUI = Path(__file__).resolve().parent
 if str(AQUI) not in sys.path:  # en Streamlit Cloud la app corre desde la raiz del repo
     sys.path.insert(0, str(AQUI))
 
+import motor  # noqa: E402
+import recarga  # noqa: E402
+
+# Si el codigo cambio desde que este proceso lo cargo (un push nuevo), se recargan los modulos.
+# Sin esto, Streamlit Cloud vuelve a correr las paginas nuevas con los modulos viejos en memoria.
+recarga.si_cambio(motor, AQUI)
+
 from motor import db  # noqa: E402
 from motor.config import Config, load_config  # noqa: E402
 from motor.llm import ClienteLLM  # noqa: E402
