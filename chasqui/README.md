@@ -141,9 +141,14 @@ flowchart LR
 | Whisper small (4 notas de voz, 192 s) | **3.0 %** de error por palabra; 28 s de proceso en CPU |
 | Whisper base | 4.6 % de error por palabra; 11 s |
 | Extracción por reglas, 13 casos etiquetados (4 audios, 1 memorial escaneado, 8 textos) × 7 campos | **97 %** de aciertos: comunidad, monto, moneda, plazo y medida 100 %; base del reclamo 92 %; solución principal 85 % |
-| Extracción con el LLM | Se calcula al correr el script con `DEEPSEEK_API_KEY` (pendiente de la clave) |
+| Extracción con el LLM (DeepSeek), mismos 13 casos | **97 %** de aciertos: comunidad, monto, moneda y **solución principal 100 %**; plazo, medida y base del reclamo 92 %. Costo de los 13 casos: US$ 0.0045 |
 
-Los errores de las reglas son los esperables: "la posta está lejos" lleva a sugerir una posta cuando piden una ambulancia; "el polvo afecta los pastos" lleva a un proyecto productivo en vez del control de polvo. Por eso el relacionista **revisa la ficha antes de enviarla** y por eso el LLM es la vía principal cuando hay clave.
+Los dos aciertan lo mismo en promedio, pero fallan en cosas distintas:
+
+- **Las reglas se equivocan en qué piden** (85 %): "la posta está lejos" lleva a sugerir una posta cuando piden una ambulancia; "el polvo afecta los pastos" lleva a un proyecto productivo en vez del control de polvo. El LLM acierta la solución en los 13 casos, y es el campo que más importa porque de él sale el costo.
+- **El LLM se equivoca en cuentas y matices**: convirtió "plazo: fin de mes" en 40 días en vez de 9, y leyó como ultimátum un plazo de 20 días que no anunciaba ninguna medida. Las reglas calculan las fechas sin error.
+
+Por eso el relacionista **revisa la ficha antes de enviarla**, y el siguiente paso natural es combinar ambos: el LLM entiende qué piden y Python calcula las fechas, igual que ya calcula los costos.
 
 ## 8. Cómo correrlo
 
