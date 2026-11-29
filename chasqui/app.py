@@ -81,20 +81,27 @@ paginas = {
         st.Page("paginas/sugeridas.py", title="Soluciones sugeridas", icon="💡", url_path="sugeridas"),
     ],
     "Ajustes": [
+        st.Page("paginas/empresa.py", title="Mi empresa", icon="🏢", url_path="mi-empresa"),
         st.Page("paginas/configuracion.py", title="Configuración", icon="⚙️", url_path="configuracion"),
     ],
 }
 nav = st.navigation(paginas)
 
 # --- 05.2 Barra lateral: quien eres, que unidad miras y en que modo esta la app
+# Si la empresa cambio (otras unidades u otros cargos), lo elegido antes puede ya no existir.
+unidades = ["Todas"] + [m["id"] for m in db.minas()]
+if st.session_state.get("mina_filtro") not in unidades:
+    st.session_state["mina_filtro"] = "Todas"
+if st.session_state.get("rol") not in ui.roles():
+    st.session_state["rol"] = ui.VER_TODO
 with st.sidebar:
     st.markdown("## 📯 Chasqui")
-    st.caption("De la voz de la comunidad a la decisión del gerente, en horas.")
-    st.selectbox("Unidad minera", ["Todas"] + [m["id"] for m in db.minas()], key="mina_filtro",
+    st.caption(f"{db.empresa()['nombre']} · de la voz de la comunidad a la decisión, en horas.")
+    st.selectbox("Unidad minera", unidades, key="mina_filtro",
                  format_func=lambda m: "Todas las unidades" if m == "Todas" else
-                 f"{db.mina(m)['nombre']} · {db.mina(m)['mineral'].lower()}")
-    st.selectbox("Ver como", ui.ROLES, key="rol",
-                 help="Cada nivel ve en su bandeja lo que le toca decidir. En el demo, 'Ver todo' muestra todo.")
+                 " · ".join(x for x in (db.mina(m)["nombre"], db.mina(m)["mineral"].lower()) if x))
+    st.selectbox("Ver como", ui.roles(), key="rol",
+                 help="Cada nivel ve en su bandeja lo que le toca decidir. 'Ver todo' muestra todo.")
     ok, motivo = ClienteLLM(cfg).disponible()
     if ok:
         st.success("IA en vivo (DeepSeek) con tope de gasto.", icon="🧠")
@@ -102,9 +109,13 @@ with st.sidebar:
         st.info(f"Modo demo: {motivo}", icon="ℹ️")
     st.caption(f"🎧 Voz: Whisper {cfg.voz['modelo']} abierto, en el servidor · "
                f"{'🔑 clave cargada' if Config.estado_credenciales()['DEEPSEEK_API_KEY'] else 'sin clave de IA'}")
-    st.markdown(f"<span class='cq-nota'>🧪 {cfg.proyecto['empresa_demo']}, sus unidades, comunidades y peticiones "
-                "son ficticias. Los costos de obras (OECE), el tipo de cambio (BCRP), la pobreza (INEI) y los "
-                "conflictos (Defensoría) son datos reales.</span>", unsafe_allow_html=True)
+    reales = ("Los costos de obras (OECE), el tipo de cambio (BCRP), la pobreza (INEI) y los conflictos "
+              "(Defensoría) son datos reales.")
+    if ui.es_demo():
+        st.markdown(f"<span class='cq-nota'>🧪 {db.empresa()['nombre']}, sus unidades, comunidades y peticiones "
+                    f"son ficticias. {reales}</span>", unsafe_allow_html=True)
+    else:
+        st.markdown(f"<span class='cq-nota'>{reales}</span>", unsafe_allow_html=True)
     st.markdown(f"[Código en GitHub]({cfg.proyecto['repo']})")
 
 nav.run()

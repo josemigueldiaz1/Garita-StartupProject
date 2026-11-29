@@ -123,4 +123,4 @@ for _, c in coms.iterrows():
 mp.fit_bounds([[coms["lat"].min() - 0.1, coms["lon"].min() - 0.1], [coms["lat"].max() + 0.1, coms["lon"].max() + 0.1]])
 st_folium(mp, height=460, use_container_width=True, returned_objects=[], key="mapa_personal")
 ui.nota("Color = riesgo de la comunidad (🔴 crítico, 🟠 alto, 🟡 medio, 🟢 bajo). Las líneas van a la oficina de "
-        "Relaciones Comunitarias de cada unidad. 🧪 Personal y comunidades ficticios.")
+        "Relaciones Comunitarias de cada unidad." + ui.demo("🧪 Personal y comunidades ficticios."))

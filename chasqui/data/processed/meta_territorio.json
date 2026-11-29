@@ -1,4 +1,5 @@
 {
+  "empresa": "Andes Minerales S.A.",
   "comunidades": 19,
   "minas": 3,
   "distritos_en_mapa": 35,
@@ -24,5 +25,6 @@
     "url": "https://raw.githubusercontent.com/d2cml-ai/Data-Science-Python/main/sessions/06-geoespacial/lab/Data/peru_distrital_simple.geojson",
     "tipo_dato": "fuente"
   },
-  "fecha_corte": "2026-11-29"
+  "fecha_corte": "2026-11-29",
+  "construido": "2026-11-29T02:29:47"
 }

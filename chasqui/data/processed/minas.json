@@ -3,13 +3,13 @@
     "id": "WAYRA",
     "nombre": "Unidad Wayra",
     "mineral": "Cobre",
-    "departamento": "APURIMAC",
+    "departamento": "APURÍMAC",
     "provincia": "ANTABAMBA",
     "centro_distrito": "HUAQUIRCA",
     "oficina_distrito": "ANTABAMBA",
-    "costo_dia_usd": 3100000,
+    "costo_dia_usd": 3100000.0,
     "costo_dia_nota": "120 mil t de cobre fino al año a US$ 9,500 por t, entre 365 días.",
-    "fondo_social_anual_usd": 6000000,
+    "fondo_social_anual_usd": 6000000.0,
     "sectores": {
       "A": {
         "nombre": "Sector Antabamba",
@@ -25,6 +25,7 @@
         ]
       }
     },
+    "oficina_provincia": "ANTABAMBA",
     "lat": -14.351964705882352,
     "lon": -72.7639294117647,
     "oficina_lat": -14.515925000000001,
@@ -40,9 +41,9 @@
     "provincia": "PATAZ",
     "centro_distrito": "PARCOY",
     "oficina_distrito": "PARCOY",
-    "costo_dia_usd": 1450000,
+    "costo_dia_usd": 1450000.0,
     "costo_dia_nota": "150 mil onzas de oro al año a US$ 3,500 por onza, entre 365 días.",
-    "fondo_social_anual_usd": 3000000,
+    "fondo_social_anual_usd": 3000000.0,
     "sectores": {
       "A": {
         "nombre": "Sector Parcoy",
@@ -58,6 +59,7 @@
         ]
       }
     },
+    "oficina_provincia": "PATAZ",
     "lat": -7.990142857142858,
     "lon": -77.49457142857143,
     "oficina_lat": -7.990142857142858,
@@ -69,13 +71,13 @@
     "id": "YURAQ",
     "nombre": "Unidad Yuraq",
     "mineral": "Zinc, plomo y plata",
-    "departamento": "ANCASH",
+    "departamento": "ÁNCASH",
     "provincia": "BOLOGNESI",
     "centro_distrito": "HUALLANCA",
-    "oficina_distrito": "CHIQUIAN",
-    "costo_dia_usd": 1100000,
+    "oficina_distrito": "CHIQUIÁN",
+    "costo_dia_usd": 1100000.0,
     "costo_dia_nota": "Ventas de concentrados por unos US$ 400 M al año, entre 365 días.",
-    "fondo_social_anual_usd": 2500000,
+    "fondo_social_anual_usd": 2500000.0,
     "sectores": {
       "A": {
         "nombre": "Sector Huallanca",
@@ -90,6 +92,7 @@
         ]
       }
     },
+    "oficina_provincia": "BOLOGNESI",
     "lat": -9.901157142857143,
     "lon": -76.94176666666667,
     "oficina_lat": -10.182199999999998,

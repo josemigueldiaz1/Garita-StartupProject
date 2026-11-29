@@ -1,0 +1,115 @@
+{
+  "por_departamento": {
+    "AMAZONAS": {
+      "conflictos": 5,
+      "activos": 4
+    },
+    "ANCASH": {
+      "conflictos": 16,
+      "activos": 13
+    },
+    "APURIMAC": {
+      "conflictos": 12,
+      "activos": 7
+    },
+    "AREQUIPA": {
+      "conflictos": 3,
+      "activos": 3
+    },
+    "AYACUCHO": {
+      "conflictos": 4,
+      "activos": 4
+    },
+    "CAJAMARCA": {
+      "conflictos": 2,
+      "activos": 2
+    },
+    "CALLAO": {
+      "conflictos": 0,
+      "activos": 0
+    },
+    "CUSCO": {
+      "conflictos": 13,
+      "activos": 11
+    },
+    "HUANCAVELICA": {
+      "conflictos": 6,
+      "activos": 3
+    },
+    "HUANUCO": {
+      "conflictos": 10,
+      "activos": 10
+    },
+    "ICA": {
+      "conflictos": 1,
+      "activos": 1
+    },
+    "JUNIN": {
+      "conflictos": 10,
+      "activos": 6
+    },
+    "LA LIBERTAD": {
+      "conflictos": 5,
+      "activos": 4
+    },
+    "LAMBAYEQUE": {
+      "conflictos": 0,
+      "activos": 0
+    },
+    "LIMA": {
+      "conflictos": 12,
+      "activos": 4
+    },
+    "LORETO": {
+      "conflictos": 18,
+      "activos": 12
+    },
+    "MADRE DE DIOS": {
+      "conflictos": 1,
+      "activos": 1
+    },
+    "MOQUEGUA": {
+      "conflictos": 6,
+      "activos": 6
+    },
+    "PASCO": {
+      "conflictos": 4,
+      "activos": 1
+    },
+    "PIURA": {
+      "conflictos": 14,
+      "activos": 12
+    },
+    "PUNO": {
+      "conflictos": 20,
+      "activos": 16
+    },
+    "SAN MARTIN": {
+      "conflictos": 3,
+      "activos": 3
+    },
+    "TACNA": {
+      "conflictos": 0,
+      "activos": 0
+    },
+    "TUMBES": {
+      "conflictos": 5,
+      "activos": 2
+    },
+    "UCAYALI": {
+      "conflictos": 4,
+      "activos": 4
+    }
+  },
+  "defensoria": {
+    "fecha_corte": "2026-11-16",
+    "url": "https://www.defensoria.gob.pe/wp-content/uploads/2026/09/Reporte-de-conflictos-sociales-n-270.pdf",
+    "reporte": "N.° 269",
+    "mes": "Agosto 2026",
+    "conflictos_total": 188,
+    "socioambientales": 92,
+    "socioambientales_mineria": 61,
+    "casos_ubicados": 88,
+    "provincias_con_casos": 62
+  }
+}

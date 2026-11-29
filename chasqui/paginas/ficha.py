@@ -65,7 +65,7 @@ c[1].metric("Prob. de paro en 30 días", f"{r.p30:.0%}", "si no respondemos", de
 c[2].metric("Costo de esperar 1 día", usd(r.costo_demora_dia), "pérdida esperada", delta_color="off", delta_arrow="off")
 c[3].metric("Pérdida si hay paro", usd(r.perdida_si_ocurre),
             f"{r.duracion:.1f} días × {r.fraccion:.0%} de la operación", delta_color="off", delta_arrow="off",
-            help=f"Costo por día de {m['nombre']}: {usd(a.costo_dia)} (📐 supuesto: {m['costo_dia_nota']})")
+            help=f"Costo por día de {m['nombre']}: {usd(a.costo_dia)} (📐 supuesto{': ' + m['costo_dia_nota'] if m.get('costo_dia_nota') else ', editable en Mi empresa'})")
 c[4].metric("Pedido", usd(a.monto_pedido), f"plazo: {r.dias_al_plazo} días" if r.dias_al_plazo is not None
             else "sin plazo", delta_color="off", delta_arrow="off")
 c[5].metric("Costo real (catálogo)", usd(a.costo_catalogo),
@@ -219,16 +219,16 @@ if not a.precedentes.empty:
                      column_config={"anio": st.column_config.NumberColumn("Año", format="%d"),
                                     "monto_usd": ui.usd_col("Monto"), "usd_por_beneficiario": ui.usd_col("Por beneficiario"),
                                     "descripcion": st.column_config.TextColumn("Acuerdo", width="large")})
-        ui.nota("🧪 Banco de acuerdos de demostración.")
+        ui.nota("Acuerdos anteriores de la empresa." + ui.demo("🧪 Banco de acuerdos de demostración."))
 
 # --- 05.14 Decidir: segun el rol, con un clic
 st.divider()
 st.subheader("✍️ Decidir")
-rol = st.session_state.get("rol", ui.ROLES[0])
+rol = st.session_state.get("rol", ui.VER_TODO)
 if not abierta:
     st.caption("Esta petición ya tiene decisión.")
 else:
-    puede = rol in (ui.ROLES[0], a.rol) or (a.en_terreno and rol == "Relacionista en terreno")
+    puede = rol in (ui.VER_TODO, a.rol) or (a.en_terreno and rol == ui.RELACIONISTA)
     if not puede:
         st.warning(f"Esta decisión le corresponde a **{a.rol}**. Estás viendo como {rol}.", icon="🔒")
     d1, d2, d3 = st.columns(3)
@@ -241,7 +241,7 @@ else:
         monto = st.number_input("Monto aprobado (US$)", min_value=0.0, value=float(round(o_sel.costo, -2)),
                                 step=1000.0, format="%.0f", key=f"monto_{codigo}")
         if st.button("✅ Aprobar", type="primary", disabled=not puede, key=f"ok_{codigo}"):
-            quien = a.rol if rol == ui.ROLES[0] else rol
+            quien = a.rol if rol == ui.VER_TODO else rol
             flujo.decidir(codigo, op, quien, monto, a.mandato["techo"] if op == "C" else None)
             st.toast(f"Decisión registrada: {op} · {usd(monto)}", icon="✅")
             st.rerun()
@@ -249,7 +249,7 @@ else:
         que = st.text_input("Pedir información a terreno o a otra área", key=f"info_{codigo}",
                             placeholder="Ej.: registro de caudales 2023-2026 (Medio Ambiente)")
         if st.button("⏸️ Pedir información", disabled=not puede or not que, key=f"bt_info_{codigo}"):
-            flujo.pedir_informacion(codigo, a.rol if rol == ui.ROLES[0] else rol, que)
+            flujo.pedir_informacion(codigo, a.rol if rol == ui.VER_TODO else rol, que)
             st.rerun()
         ui.nota("Mientras se espera la información, el plazo queda en pausa.")
     with d3:
@@ -260,7 +260,7 @@ else:
                            f"ficha_{codigo}.docx", width="stretch",
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
         st.download_button("✉️ Carta de respuesta a la comunidad",
-                           salidas.carta_docx(p, a, a.rol, cfg.proyecto["empresa_demo"]), f"carta_{codigo}.docx",
+                           salidas.carta_docx(p, a, a.rol, db.empresa()["nombre"]), f"carta_{codigo}.docx",
                            width="stretch",
                            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 

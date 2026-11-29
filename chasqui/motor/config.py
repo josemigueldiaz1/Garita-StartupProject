@@ -41,6 +41,8 @@ class Config:
         self.root = RAIZ
         for clave, rel in datos["rutas"].items():
             ruta = RAIZ / rel
+            if clave == "db" and os.getenv("CHASQUI_DB_DIR"):  # otra base (pruebas, otro servidor)
+                ruta = Path(os.environ["CHASQUI_DB_DIR"])
             try:
                 ruta.mkdir(parents=True, exist_ok=True)
             except OSError:  # disco de solo lectura: la app sigue con lo que hay

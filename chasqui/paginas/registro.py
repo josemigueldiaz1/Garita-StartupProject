@@ -25,6 +25,9 @@ st.markdown("Graba o sube lo que escuchaste en la comunidad. **Nadie tiene que t
 # --- 05.3 Contexto del registro: unidad, relacionista, canal y cuando ocurrio
 minas = [m["id"] for m in db.minas()]
 filtro = ui.mina_filtro()
+for k, validos in (("reg_mina", minas), ("reg_relac", db.relacionistas()), ("reg_com", ["auto"] + list(db.comunidades()["id"]))):
+    if st.session_state.get(k) not in validos + [None]:  # la empresa cambio desde la ultima visita
+        st.session_state.pop(k)
 c1, c2, c3, c4 = st.columns(4)
 mina_id = c1.selectbox("Unidad", minas, index=minas.index(filtro) if filtro in minas else 0,
                        format_func=lambda m: db.mina(m)["nombre"], key="reg_mina")
@@ -43,8 +46,12 @@ com_sel = st.selectbox("Comunidad", ["auto"] + list(coms_mina["id"]), key="reg_c
 
 # --- 05.4 Entrada: microfono, archivo de audio, foto o PDF, texto o ejemplos
 notas_demo = json.loads((cfg.demo_dir / "notas.json").read_text(encoding="utf-8"))
-t_mic, t_audio, t_doc, t_txt, t_ej = st.tabs(["🎙️ Grabar", "📎 Subir audio (WhatsApp, mp3…)", "📄 Foto o PDF",
-                                              "⌨️ Escribir", "🧪 Ejemplos para el demo"])
+con_ejemplos = ui.es_demo()  # los ejemplos hablan de las comunidades ficticias del demo
+pestanas = st.tabs(["🎙️ Grabar", "📎 Subir audio (WhatsApp, mp3…)", "📄 Foto o PDF", "⌨️ Escribir"]
+                   + (["🧪 Ejemplos para el demo"] if con_ejemplos else []))
+t_mic, t_audio, t_doc, t_txt = pestanas[:4]
+t_ej = pestanas[4] if con_ejemplos else None
+ejemplo_com = coms_mina["nombre"].iloc[0] if len(coms_mina) else "comunidad"
 with t_mic:
     grabado = st.audio_input("Graba la nota de voz (en castellano)", key="reg_mic")
     ui.nota("En el celular funciona igual: abre esta página, toca el micrófono y habla. Al terminar, toca de nuevo.")
@@ -56,20 +63,22 @@ with t_doc:
                            key="reg_doc")
 with t_txt:
     escrito = st.text_area("Notas de campo", key="reg_texto", height=140,
-                           placeholder="Ej.: En asamblea, la C.C. Mayu Pata pidió una antena de celular y mejorar 8 km "
+                           placeholder=f"Ej.: En asamblea, la {ejemplo_com} pidió una antena de celular y mejorar 8 km "
                                        "del camino vecinal. Estiman S/ 4.5 millones. Dan 15 días de plazo…")
-with t_ej:
-    st.caption("🧪 Notas de voz sintéticas (voz generada con IA a partir de un texto escrito para el demo) y un "
-               "memorial ficticio. Sirven para probar el flujo completo sin datos de personas reales.")
-    opciones = [n for n in notas_demo if n["uso"] == "demo"] + [{"archivo": "memorial_mayu_pata.jpg",
-                                                                 "titulo": "Memorial escaneado de C.C. Mayu Pata"}]
-    ej = st.radio("Ejemplo", range(len(opciones)), format_func=lambda i: opciones[i]["titulo"], key="reg_ej")
-    ruta_ej = cfg.demo_dir / opciones[ej]["archivo"]
-    if ruta_ej.suffix == ".mp3":
-        st.audio(str(ruta_ej))
-    else:
-        st.image(str(ruta_ej), width=320)
-    usar_ej = st.toggle("Usar este ejemplo", key="reg_usar_ej")
+usar_ej, ruta_ej = False, None
+if t_ej is not None:
+    with t_ej:
+        st.caption("🧪 Notas de voz sintéticas (voz generada con IA a partir de un texto escrito para el demo) y un "
+                   "memorial ficticio. Sirven para probar el flujo completo sin datos de personas reales.")
+        opciones = [n for n in notas_demo if n["uso"] == "demo"] + [{"archivo": "memorial_mayu_pata.jpg",
+                                                                     "titulo": "Memorial escaneado de C.C. Mayu Pata"}]
+        ej = st.radio("Ejemplo", range(len(opciones)), format_func=lambda i: opciones[i]["titulo"], key="reg_ej")
+        ruta_ej = cfg.demo_dir / opciones[ej]["archivo"]
+        if ruta_ej.suffix == ".mp3":
+            st.audio(str(ruta_ej))
+        else:
+            st.image(str(ruta_ej), width=320)
+        usar_ej = st.toggle("Usar este ejemplo", key="reg_usar_ej")
 
 with st.expander("⚙️ Opciones de procesamiento"):
     o1, o2 = st.columns(2)

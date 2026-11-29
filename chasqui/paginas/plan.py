@@ -11,7 +11,7 @@ from streamlit_folium import st_folium
 
 import ui
 from motor import catalogo as cat
-from motor import db, plan, salidas
+from motor import db, plan, salidas, territorio
 from motor.riesgo import COLORES
 from motor.texto import usd
 
@@ -22,8 +22,11 @@ st.markdown("Para cada comunidad de la zona: **qué solución le corresponde, cu
 
 minas = [m["id"] for m in db.minas()]
 filtro = ui.mina_filtro()
+if st.session_state.get("plan_mina") not in minas + [None]:  # la empresa cambio desde la ultima visita
+    st.session_state.pop("plan_mina")
 mina_id = st.segmented_control("Unidad minera", minas, default=filtro if filtro in minas else minas[0],
-                               format_func=lambda x: f"{db.mina(x)['nombre']} · {db.mina(x)['mineral'].lower()}",
+                               format_func=lambda x: " · ".join(
+                                   v for v in (db.mina(x)["nombre"], db.mina(x)["mineral"].lower()) if v),
                                key="plan_mina") or minas[0]
 m = db.mina(mina_id)
 pl = ui.plan_mina(mina_id)
@@ -44,17 +47,21 @@ k4.metric("Pérdida esperada que evita", usd(pl["riesgo_evitado"].sum()), "suma 
 
 # ===== HERRAMIENTA 06 · Geoespacial (Folium) =====
 # --- 06.2 Mapa: pobreza real por distrito, la mina, la oficina y cada comunidad con su plan
-@st.cache_data(show_spinner=False)
-def _distritos(provincia: str) -> dict:
+def _distritos(provincias: frozenset[str]) -> dict:
+    """Distritos de las provincias donde estan la unidad y sus comunidades."""
     g = db.distritos_geojson()
-    return {"type": "FeatureCollection", "features": [f for f in g["features"]
-                                                      if f["properties"]["provincia"] == provincia]}
+    return {"type": "FeatureCollection", "features": [
+        f for f in g["features"]
+        if f["properties"].get("clave_prov", territorio.clave(f["properties"]["departamento"],
+                                                               f["properties"]["provincia"])) in provincias]}
 
 
 def mapa() -> folium.Map:
     mp = folium.Map(location=[coms["lat"].mean(), coms["lon"].mean()], zoom_start=10, tiles="OpenStreetMap",
                     control_scale=True)
-    geo = _distritos(m["provincia"])
+    provs = frozenset({territorio.clave(m["departamento"], m["provincia"])} |
+                      {territorio.clave(d, p) for d, p in zip(coms["departamento"], coms["provincia"])})
+    geo = _distritos(provs)
     rampa = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95"]  # azul secuencial
 
     def color(pob):
@@ -66,7 +73,8 @@ def mapa() -> folium.Map:
                    style_function=lambda f: {"fillColor": color(f["properties"]["pobreza_pct"]), "color": "#ffffff",
                                              "weight": 1.2, "fillOpacity": 0.55},
                    tooltip=folium.GeoJsonTooltip(["distrito", "pobreza_pct"], ["Distrito", "Pobreza (%)"])).add_to(mp)
-    folium.Marker([m["lat"], m["lon"]], tooltip=f"⛏️ {m['nombre']} ({m['mineral']}) · ficticia",
+    folium.Marker([m["lat"], m["lon"]], tooltip=f"⛏️ {m['nombre']}{' (' + m['mineral'] + ')' if m['mineral'] else ''}"
+                                                f"{' · ficticia' if ui.es_demo() else ''}",
                   icon=folium.DivIcon(html="<div style='font-size:26px'>⛏️</div>", icon_anchor=(13, 13))).add_to(mp)
     folium.Marker([m["oficina_lat"], m["oficina_lon"]], tooltip="Oficina de Relaciones Comunitarias",
                   icon=folium.DivIcon(html="<div style='font-size:20px'>🏢</div>", icon_anchor=(10, 10))).add_to(mp)
@@ -101,8 +109,8 @@ def mapa() -> folium.Map:
 
 
 st_folium(mapa(), height=560, use_container_width=True, returned_objects=[], key=f"mapa_{mina_id}")
-ui.nota("Haz clic en una comunidad para ver su plan. Las comunidades y la mina son 🧪 ficticias, pero cada una "
-        "está en un distrito real y el color del distrito es su pobreza monetaria real (INEI).")
+ui.nota("Haz clic en una comunidad para ver su plan. El color de cada distrito es su pobreza monetaria (INEI)."
+        + ui.demo("Las comunidades y la mina son 🧪 ficticias, pero cada una está en un distrito real."))
 
 # --- Tabla del plan
 st.subheader("El plan, solución por solución")

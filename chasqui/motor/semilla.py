@@ -245,6 +245,12 @@ COMPROMISOS = [  # (origen, mina, comunidad_id, descripcion, responsable, dias, 
 ]
 
 
+def compatible() -> bool:
+    """True si la empresa en uso tiene las comunidades del demo (la de demostracion o una copia editada)."""
+    ids = set(db.comunidades()["id"])
+    return {a["com"] for a in ABIERTAS} | {c[2] for c in COMPROMISOS} <= ids
+
+
 def sembrar() -> None:
     cfg = load_config()
     t0 = db.ahora()
@@ -278,7 +284,8 @@ def sembrar() -> None:
         aprobado = monto if rnd.random() < 0.55 else round(monto * 0.85, -3)
         filas.append(dict(
             codigo="", mina=c["mina"], comunidad_id=cid, comunidad=c["nombre"],
-            registrado_por=db.relacionistas(c["mina"])[k % 2], canal=rnd.choice(
+            registrado_por=(rel := db.relacionistas(c["mina"]) or ["Relaciones Comunitarias"])[(k % 2) % len(rel)],
+            canal=rnd.choice(
                 ["Asamblea comunal", "Reunión con junta directiva", "Carta o memorial", "Llamada o WhatsApp"]),
             entrada="texto" if antes else rnd.choice(["audio", "audio", "texto", "foto"]), ocurrido=ocurrido,
             registrado=reg, procesado=reg + timedelta(seconds=rnd.uniform(15, 60)) if not antes else None,

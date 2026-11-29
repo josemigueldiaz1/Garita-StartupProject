@@ -1,0 +1,20 @@
+{
+  "nombre": "Andes Minerales S.A.",
+  "aprobacion": {
+    "niveles": [
+      {
+        "rol": "Superintendente de Relaciones Comunitarias",
+        "max_usd": 50000.0
+      },
+      {
+        "rol": "Gerente de Asuntos Corporativos",
+        "max_usd": 1000000.0
+      },
+      {
+        "rol": "Comité de Gerencia General",
+        "max_usd": null
+      }
+    ],
+    "tope_terreno_usd": 30000.0
+  }
+}

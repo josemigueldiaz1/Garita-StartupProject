@@ -21,7 +21,8 @@ from pathlib import Path
 from types import ModuleType
 
 # Orden de dependencia: primero lo que no importa nada del proyecto, al final la interfaz.
-ORDEN = ["motor.config", "motor.texto", "motor.catalogo", "motor.db", "motor.riesgo", "motor.esquemas",
+ORDEN = ["motor.config", "motor.texto", "motor.catalogo", "motor.db", "motor.territorio", "motor.riesgo",
+         "motor.esquemas",
          "motor.llm", "motor.reglas", "motor.extraccion", "motor.decision", "motor.plan", "motor.personal",
          "motor.negocio", "motor.voz", "motor.documentos", "motor.salidas", "motor.semilla", "motor.flujo", "ui"]
 # Modulos que guardan modelos pesados en memoria (Whisper, OCR): recargarlos sin necesidad dejaria

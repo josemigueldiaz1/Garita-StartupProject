@@ -15,7 +15,7 @@ from motor.texto import horas_txt, usd
 cfg = load_config()
 n = cfg.negocio
 st.title("💡 Soluciones sugeridas")
-st.markdown("Lo que recomendamos hacer primero en las tres unidades, y **los números que lo respaldan**: cuánto "
+st.markdown(f"Lo que recomendamos hacer primero en {'la unidad' if len(db.minas()) == 1 else 'las ' + str(len(db.minas())) + ' unidades'}, y **los números que lo respaldan**: cuánto "
             "cuesta, a cuántas familias llega y cuánta pérdida por paralización ayuda a evitar.")
 
 todo = ui.sugeridas()
@@ -82,10 +82,11 @@ with st.expander("📐 Supuestos (cámbialos por los datos de la mina)", expande
     s4, s5, s6 = st.columns(3)
     frac = s4.slider("Parte de esos días que nace de respuestas tardías", 0.1, 1.0, float(n["fraccion_por_demora"]),
                      0.05, help="La otra parte son conflictos políticos o de fondo que la velocidad no resuelve.")
-    costo_dia = s5.number_input("Costo de un día de paralización (US$)", 100_000, 20_000_000,
-                                int(sum(db.costo_dia(m["id"]) for m in db.minas()) / 3), 100_000,
-                                help="Promedio de las tres unidades (📐). Referencia pública: Las Bambas informó "
-                                     "US$ 9.5 M por día sin exportar.")
+    promedio_dia = sum(db.costo_dia(m["id"]) for m in db.minas()) / len(db.minas())
+    costo_dia = s5.number_input("Costo de un día de paralización (US$)", 10_000, 50_000_000,
+                                int(min(max(promedio_dia, 10_000), 50_000_000)), 50_000,
+                                help="Promedio de las unidades, editable en Mi empresa (📐). Referencia pública: "
+                                     "Las Bambas informó US$ 9.5 M por día sin exportar.")
     costo_ch = s6.number_input("Costo anual de Chasqui (US$)", 10_000, 2_000_000, int(n["costo_chasqui_anual_usd"]),
                                10_000)
 supuestos = dict(dias_hoy=dias_hoy, dias_paro=dias_paro, fraccion=frac, costo_chasqui=costo_ch, costo_dia=costo_dia)
@@ -116,6 +117,8 @@ ui.nota("Cada petición abierta tiene un riesgo diario de escalar a paro (según
         "que nace de respuestas tardías.")
 
 st.subheader("De dónde sale cada número")
+dias_u = sorted(db.costo_dia(m["id"]) for m in db.minas())
+rango_dia = usd(dias_u[0]) if len(dias_u) == 1 or dias_u[0] == dias_u[-1] else f"{usd(dias_u[0])} a {usd(dias_u[-1])}"
 fuentes = pd.DataFrame([
     {"Cifra": "Costo de obras (losas, coliseos, agua, postas, caminos…)",
      "Valor": f"medianas de {db.meta('oece').get('obras', 0):,} obras", "Tipo": ui.tipo("calculado"),
@@ -125,18 +128,25 @@ fuentes = pd.DataFrame([
      "Tipo": ui.tipo("fuente"), "Fuente": "BCRP, serie PD04640PD (promedio 30 días)", "Link": cfg.bcrp["pagina"]},
     {"Cifra": "Pérdida de un día sin exportar (referencia)", "Valor": "US$ 9.5 M (Las Bambas)", "Tipo": ui.tipo("fuente"),
      "Fuente": "El Comercio", "Link": n["costo_dia_fuente"]},
-    {"Cifra": "Pobreza monetaria por distrito", "Valor": "35 distritos del demo", "Tipo": ui.tipo("fuente"),
+    {"Cifra": "Pobreza monetaria por distrito", "Valor": f"{db.meta('territorio').get('distritos_en_mapa', 0)} distritos de la zona",
+     "Tipo": ui.tipo("fuente"),
      "Fuente": "INEI, mapa de pobreza monetaria distrital", "Link": db.meta("territorio").get("pobreza", {}).get("url")},
-    {"Cifra": "Conflictos sociales por departamento", "Valor": "reporte N.° 269", "Tipo": ui.tipo("fuente"),
+    {"Cifra": "Conflictos sociales por departamento",
+     "Valor": f"reporte {db.meta('territorio').get('defensoria', {}).get('reporte', '')}".strip(),
+     "Tipo": ui.tipo("fuente"),
      "Fuente": "Defensoría del Pueblo", "Link": db.meta("territorio").get("defensoria", {}).get("url")},
-    {"Cifra": "Costo por día de cada unidad", "Valor": "US$ 1.1 a 3.1 M", "Tipo": ui.tipo("supuesto"),
-     "Fuente": "Producción × precio ÷ 365 (ver territorio.yaml)", "Link": None},
+    {"Cifra": "Costo por día de cada unidad", "Valor": rango_dia, "Tipo": ui.tipo("supuesto"),
+     "Fuente": "Producción × precio ÷ 365 (editable en Mi empresa)", "Link": None},
     {"Cifra": "Días de respuesta hoy, días de paro previstos y parte por demora", "Valor": f"{dias_hoy} · {dias_paro} · "
      f"{frac:.0%}", "Tipo": ui.tipo("supuesto"), "Fuente": "Reemplazar con el historial de la mina", "Link": None},
     {"Cifra": "Pesos del índice de riesgo y curva de probabilidad", "Valor": "editables en Configuración",
      "Tipo": ui.tipo("supuesto"), "Fuente": "Modelo de Chasqui (calibrar con datos de la mina)", "Link": None},
     {"Cifra": "Empresa, unidades, comunidades, peticiones y precedentes", "Valor": "—", "Tipo": ui.tipo("sintetico"),
-     "Fuente": "Demo", "Link": None},
+     "Fuente": "Demo", "Link": None} if ui.es_demo() else
+    {"Cifra": "Unidades, comunidades y relacionistas", "Valor": db.empresa()["nombre"], "Tipo": ui.tipo("fuente"),
+     "Fuente": "La empresa (Mi empresa)", "Link": None},
+    {"Cifra": "Agua, luz, señal y servicios de cada comunidad (línea base)", "Valor": "calibrados con la pobreza",
+     "Tipo": ui.tipo("sintetico"), "Fuente": "Reemplazar con la línea base de la empresa", "Link": None},
 ])
 st.dataframe(fuentes, hide_index=True, width="stretch",
              column_config={"Link": st.column_config.LinkColumn("Link", display_text="abrir"),

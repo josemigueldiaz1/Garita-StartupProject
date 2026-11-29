@@ -17,11 +17,11 @@ st.markdown("Lo que llegó de terreno, **ordenado por lo que cuesta cada día si
 
 ab = ui.abiertas()
 mina = ui.mina_filtro()
-rol = st.session_state.get("rol", ui.ROLES[0])
+rol = st.session_state.get("rol", ui.VER_TODO)
 vista = ab.copy()
 if mina:
     vista = vista[vista["mina"] == mina]
-if rol not in (ui.ROLES[0], "Relacionista en terreno"):
+if rol not in (ui.VER_TODO, ui.RELACIONISTA):
     vista = vista[vista["rol"] == rol]
 med = ui.ciclo_medido()
 caso = ui.caso()
@@ -34,7 +34,7 @@ k2.metric("Peticiones abiertas", len(vista), f"{int((vista['nivel'] == 'Crítico
 k3.metric("Registro → decisión", horas_txt(med["despues_horas"]) if med["despues_horas"] else "—",
           f"antes: {med['antes_dias']:.0f} días" if med["antes_dias"] else None, delta_color="off", delta_arrow="off",
           help="Mediana de horas entre el registro en terreno y la decisión, desde que empezó el piloto. "
-               "Antes del piloto: mediana de días del proceso manual. 🧪 datos del demo.")
+               "Antes del piloto: mediana de días del proceso manual." + ui.demo("🧪 Datos del demo."))
 k4.metric("Subieron de nivel por plazo", int((vista["escalamientos"] > 0).sum()) if not vista.empty else 0,
           "el plazo venció sin decisión", delta_color="off", delta_arrow="off",
           help="Si vence el plazo para decidir (12 h si el riesgo es crítico, 4 días si es bajo), la petición pasa "
@@ -42,7 +42,7 @@ k4.metric("Subieron de nivel por plazo", int((vista["escalamientos"] > 0).sum())
 k5.metric("Paro evitado al año", f"{caso['dias_evitados']:.1f} días", usd(caso["ahorro_usd"]), delta_color="off", delta_arrow="off",
           help="Estimación del modelo con supuestos editables en 'Soluciones sugeridas'.")
 
-if rol not in (ui.ROLES[0], "Relacionista en terreno"):
+if rol not in (ui.VER_TODO, ui.RELACIONISTA):
     st.caption(f"Mostrando solo lo que le toca decidir a **{rol}**. Cambia 'Ver como' en la barra lateral.")
 
 # --- 05.7 Tabla "Decidir hoy": una fila por peticion, clic para abrir la ficha
@@ -73,7 +73,7 @@ else:
     filas = sel.selection.rows if sel and sel.selection else []
     if filas:
         ui.ir_a_ficha(t.iloc[filas[0]]["codigo"])
-    ui.nota("Selecciona una fila para abrir su ficha de decisión. 🧪 Peticiones ficticias de demostración.")
+    ui.nota("Selecciona una fila para abrir su ficha de decisión." + ui.demo("🧪 Peticiones ficticias de demostración."))
 
 st.divider()
 c1, c2 = st.columns([3, 2])
@@ -97,7 +97,7 @@ with c1:
         texto = alt.Chart(inicio).mark_text(align="left", dx=6, dy=-6, color=ui.TINTA2, fontSize=11).encode(
             x="x:T", y=alt.value(12), text="t:N")
         st.altair_chart(ui._base(linea + regla + texto, 260), width="stretch")
-        ui.nota("Mediana mensual de días entre el registro y la decisión. 🧪 Historial de demostración.")
+        ui.nota("Mediana mensual de días entre el registro y la decisión." + ui.demo("🧪 Historial de demostración."))
 
 # --- 05.9 Compromisos: lo que la empresa ya firmo y puede detonar un nuevo conflicto
 with c2:
@@ -117,4 +117,4 @@ with c2:
     ui.nota("La Defensoría del Pueblo advirtió que alrededor de la mitad de los acuerdos alcanzados en conflictos "
             "sociales no se habían cumplido ([Informe Defensorial N.° 187](https://www.defensoria.gob.pe/wp-content/"
             "uploads/2022/06/INFORME-Defensorial-187-Conflictos-sociales-y-cumplimiento-de-acuerdos.pdf)): por eso "
-            "Chasqui vigila los compromisos junto con las peticiones. 🧪 Compromisos de demostración.")
+            "Chasqui vigila los compromisos junto con las peticiones." + ui.demo("🧪 Compromisos de demostración."))

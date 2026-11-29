@@ -30,8 +30,9 @@ Segundo proyecto de este repositorio, independiente de [Garita](../README.md) (l
 | 🗺️ **Plan y mapa por mina** | Para cada unidad: mapa con la pobreza real de cada distrito y cada comunidad con su solución y costo; el plan (compromisos vencidos, peticiones abiertas y brechas de la línea base) contra el fondo social del año; descarga en Excel. |
 | 📚 **Catálogo de soluciones** | 38 soluciones en 9 categorías (educación, salud, agua, infraestructura hasta una "nueva ciudad", deporte, conectividad, empleo, ambiente, tierras) con inversión, equipamiento y operación; la distribución de obras reales detrás de cada mediana; calculadora. |
 | 👥 **Personal en terreno** | Por sector: ocupación del equipo, días que tarda en registrarse lo que pasa en la comunidad prioritaria y cuántos relacionistas faltan (teoría de colas, Erlang C). |
-| 💡 **Soluciones sugeridas** | Lo que conviene hacer primero en las tres unidades con sus números, y el caso de negocio con supuestos editables y la tabla de fuentes. |
-| ⚙️ **Configuración** | Costo por día de paralización de cada unidad, pesos del riesgo y reinicio del demo. |
+| 💡 **Soluciones sugeridas** | Lo que conviene hacer primero en las unidades de la empresa con sus números, y el caso de negocio con supuestos editables y la tabla de fuentes. |
+| 🏢 **Mi empresa** | La empresa del cliente: sus unidades mineras en cualquiera de los 1,869 distritos del Perú, sectores y relacionistas, comunidades (con coordenadas opcionales), costo por día, fondo social y quién aprueba según el monto. Se edita en la página o con un Excel que se descarga y se vuelve a subir. |
+| ⚙️ **Configuración** | Pesos del riesgo y datos de la bandeja (reiniciar los ejemplos o vaciarla). |
 
 | Bandeja «Decidir hoy» | Ficha de decisión | ¿Cuánto es justo? |
 |---|---|---|
@@ -57,7 +58,7 @@ Cada cifra de la app lleva su tipo: ✅ fuente · 🔎 calculado de datos oficia
 |---|---|---|
 | Costo de obras (losa, coliseo, grass, parque, colegio, posta, agua, riego, camino, puente, local comunal, pistas, electrificación) | 🔎 calculado | Mediana de **8,282 obras** contratadas por el Estado entre nov. 2025 y oct. 2026, leídas de la [API OCDS del OECE](https://contratacionesabiertas.oece.gob.pe/api/v1/files) y clasificadas por tipo ([`pipeline/oece_costos.py`](pipeline/oece_costos.py)) |
 | Tipo de cambio (S/ 3.440 por US$) | ✅ fuente | [BCRP, serie PD04640PD](https://estadisticas.bcrp.gob.pe/estadisticas/series/diarias/resultados/PD04640PD/html), promedio de 30 días al 19/11/2026 |
-| Pobreza monetaria de los 35 distritos del mapa | ✅ fuente | INEI, mapa de pobreza distrital ([copia en Hugging Face](https://huggingface.co/datasets/aquiro1994/ds-python-up)) |
+| Pobreza monetaria de los 1,869 distritos del país | ✅ fuente | INEI, mapa de pobreza distrital ([copia en Hugging Face](https://huggingface.co/datasets/aquiro1994/ds-python-up)) |
 | Conflictos sociales por departamento | ✅ fuente | Defensoría del Pueblo, reporte N.° 269 (agosto 2026), ya leído por Garita en este repositorio |
 | Límites distritales | ✅ fuente | Límites distritales simplificados del INEI (GeoJSON) |
 | Pérdida de un día sin exportar (referencia) | ✅ fuente | Las Bambas, US$ 9.5 M por día ([El Comercio](https://elcomercio.pe/economia/perdidas-de-las-bambas-llegan-a-us-95-millones-diarios-noticia/)) |
@@ -122,11 +123,11 @@ flowchart LR
 | LLM con salida estructurada | Texto → petición en JSON validado con Pydantic; Python recalcula fechas y revisa amenazas; tope de gasto | [`motor/esquemas.py`](motor/esquemas.py), [`motor/llm.py`](motor/llm.py), [`motor/extraccion.py`](motor/extraccion.py) |
 | OCR | Triaje texto/imagen y lectura del memorial | [`motor/documentos.py`](motor/documentos.py) |
 | Datos abiertos | Costo real de obras (OECE) y tipo de cambio (BCRP) | [`pipeline/oece_costos.py`](pipeline/oece_costos.py), [`pipeline/tipo_cambio.py`](pipeline/tipo_cambio.py) |
-| Territorio y mapas | Distritos reales con su pobreza, minas y comunidades en Folium | [`pipeline/territorio.py`](pipeline/territorio.py), [`paginas/plan.py`](paginas/plan.py) |
-| App | 8 páginas con navegación por rol | [`app.py`](app.py), [`paginas/`](paginas/), [`ui.py`](ui.py) |
+| Territorio y mapas | Referencia de todos los distritos del Perú (pobreza, límites, conflictos); el territorio de cualquier empresa se arma sin internet; mapas en Folium | [`pipeline/territorio.py`](pipeline/territorio.py), [`motor/territorio.py`](motor/territorio.py), [`paginas/plan.py`](paginas/plan.py) |
+| App | 9 páginas con navegación por rol | [`app.py`](app.py), [`paginas/`](paginas/), [`ui.py`](ui.py) |
 | Voces de ejemplo | Notas de voz sintéticas peruanas para probar el flujo | [`pipeline/demo_medios.py`](pipeline/demo_medios.py) |
 | Chasqui para Claude | Servidor MCP con 7 herramientas de solo lectura y una skill para preparar negociaciones | [`mcp_chasqui/server.py`](mcp_chasqui/server.py), [`skills/preparar-negociacion/SKILL.md`](skills/preparar-negociacion/SKILL.md) |
-| Calidad | 24 pruebas automáticas y evaluación de transcripción y extracción | [`tests/`](tests/), [`eval/evaluar.py`](eval/evaluar.py) |
+| Calidad | 35 pruebas automáticas y evaluación de transcripción y extracción | [`tests/`](tests/), [`eval/evaluar.py`](eval/evaluar.py) |
 
 ## 7. Evaluación
 
@@ -173,6 +174,7 @@ La app abre en `http://localhost:8501` y funciona **sin clave** (la extracción 
    ```toml
    DEEPSEEK_API_KEY = "tu-clave"
    CHASQUI_TOPE_USD = "1.00"
+   CHASQUI_CLAVE_ADMIN = "una-clave-tuya"   # opcional: la piden Mi empresa y Configuración antes de guardar
    ```
 3. URL sugerida: `chasqui-comunidades`.
 
@@ -180,12 +182,14 @@ Streamlit Cloud usa el `requirements.txt` y el `.streamlit/config.toml` de esta 
 
 **La app se duerme.** En el plan gratuito, Streamlit Community Cloud pone a dormir las apps que pasan 12 horas sin visitas ([documentación](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)). Cualquiera que entre puede despertarla con el botón «Yes, get this app back up!»; tarda un par de minutos y vuelve con los datos de demostración. Antes de mostrarla, conviene abrirla unos minutos antes.
 
+**Configurar la empresa de un cliente.** En 🏢 Mi empresa se reemplaza la empresa de demostración por la del cliente (o se sube su Excel). Al aplicar, Chasqui ubica cada comunidad, le pone la pobreza de su distrito y los conflictos de su departamento, calcula el tiempo de viaje desde la oficina y recorta el mapa; si las peticiones de ejemplo ya no tienen su comunidad, la bandeja empieza vacía. En la nube gratuita, al reiniciarse la app vuelve a la empresa de demostración: el Excel descargado la recupera en un clic. Para que la empresa de un cliente quede fija, su perfil reemplaza a [`data/manual/territorio.yaml`](data/manual/territorio.yaml) (mismo formato) y se corre `python pipeline/territorio.py`.
+
 ## Límites y hoja de ruta
 
 - **Quechua y aimara:** Whisper no los transcribe bien; el flujo del demo es la nota de voz del relacionista en castellano. El modelo MMS de Meta sí los cubre, pero su licencia es no comercial.
 - **WhatsApp directo:** hoy la ficha se avisa con un enlace de WhatsApp; un piloto conecta WhatsApp Business para que las notas de voz entren solas.
 - **Quién habla:** la separación de hablantes (pyannote) no corre en Streamlit Cloud.
-- **Base de datos:** SQLite para el demo; PostgreSQL para un piloto.
+- **Base de datos:** SQLite para el demo; PostgreSQL para un piloto (y para que la empresa configurada sobreviva a los reinicios).
 - **Calibración:** los pesos del riesgo, el costo por día y los días de paro deben venir del historial de la mina.
 - **Datos personales:** Chasqui no guarda datos personales de comuneros; los audios de ejemplo son voces sintéticas.
 

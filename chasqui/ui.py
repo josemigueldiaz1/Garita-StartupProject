@@ -26,8 +26,38 @@ AZUL, NARANJA, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 AZUL_CLARO = "#cde2fb"
 TINTA, TINTA2, MUTED, GRILLA, BASE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7"
 CRITICO = "#d03b3b"
-ROLES = ["Ver todo (demo)", "Relacionista en terreno", "Superintendente de Relaciones Comunitarias",
-         "Gerente de Asuntos Corporativos", "Comité de Gerencia General"]
+VER_TODO = "Ver todo"
+RELACIONISTA = "Relacionista en terreno"
+
+
+def roles() -> list[str]:
+    """'Ver como': todo, el relacionista y cada nivel de la matriz de aprobacion de la empresa."""
+    return [VER_TODO, RELACIONISTA] + [n["rol"] for n in decision.niveles()]
+
+
+def es_demo() -> bool:
+    """La empresa en uso tiene las comunidades ficticias del demo."""
+    from motor import semilla
+
+    return semilla.compatible()
+
+
+def demo(texto: str) -> str:
+    """El aviso de dato ficticio solo cuando lo es."""
+    return f" {texto}" if es_demo() else ""
+
+
+def autorizado(clave_widget: str) -> bool:
+    """Si hay una clave de administrador en los Secrets, la pide antes de cambios que afectan a todos."""
+    import hmac
+
+    from motor.config import Config
+
+    secreto = Config.credencial("CHASQUI_CLAVE_ADMIN")
+    if not secreto:
+        return True
+    intento = st.text_input("Clave de administrador", type="password", key=clave_widget)
+    return bool(intento) and hmac.compare_digest(intento.encode(), secreto.encode())
 
 
 def estilos() -> None:
@@ -77,6 +107,12 @@ def mina_filtro() -> str | None:
     return None if m == "Todas" else m
 
 
+COLUMNAS_ABIERTAS = ["codigo", "mina", "mina_nombre", "comunidad", "comunidad_id", "titulo", "categoria", "estado",
+                     "entrada", "registrado", "nivel", "riesgo", "irp", "p30", "costo_demora", "exposicion",
+                     "dias_al_plazo", "monto_pedido", "costo_catalogo", "recomendada", "costo_recomendada", "rol",
+                     "nivel_decision", "sla_h", "horas_restantes", "escalamientos", "en_terreno", "lam"]
+
+
 @st.cache_data(show_spinner=False, ttl=300)
 def _abiertas(version: str, minuto: str) -> pd.DataFrame:
     df = db.peticiones("WHERE estado IN (?, ?, ?)", db.ABIERTOS)
@@ -94,7 +130,7 @@ def _abiertas(version: str, minuto: str) -> pd.DataFrame:
             "rol": a.rol, "nivel_decision": a.nivel, "sla_h": a.sla_h, "horas_restantes": a.horas_restantes,
             "escalamientos": a.escalamientos, "en_terreno": a.en_terreno, "lam": a.riesgo.lam,
         })
-    out = pd.DataFrame(filas)
+    out = pd.DataFrame(filas, columns=COLUMNAS_ABIERTAS)  # con columnas aunque no haya nada abierto
     if not out.empty:
         out = out.sort_values("costo_demora", ascending=False).reset_index(drop=True)
     return out

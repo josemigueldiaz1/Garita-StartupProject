@@ -1,18 +1,23 @@
 # =============================================================================
-#  Territorio del demo
+#  Empresa de demostracion
 #
 #  🧪 La empresa, sus tres unidades mineras, las comunidades y los relacionistas son
 #  FICTICIOS. Las comunidades se ubican en DISTRITOS REALES para usar datos reales de
 #  esos distritos: la pobreza monetaria (INEI), los conflictos sociales del
-#  departamento (Defensoria del Pueblo) y los limites distritales (sesion 06).
+#  departamento (Defensoria del Pueblo) y los limites distritales.
+#
+#  Una empresa real se configura en la app (Mi empresa) o con el Excel que se
+#  descarga ahi; este archivo tiene el mismo formato.
 #
 #  costo_dia_usd: perdida por cada dia de paralizacion total (supuesto: ventas diarias
 #  no realizadas). Como referencia publica, Las Bambas informo US$ 9.5 M por dia sin
-#  exportar (El Comercio). Se edita en la app.
+#  exportar (El Comercio).
 #
 #  control: que activo critico puede afectar la comunidad y que parte de la operacion
 #  se detiene si lo bloquea (supuesto).
 # =============================================================================
+
+empresa: "Andes Minerales S.A."
 
 controles:
   "Vía principal de acceso": 1.0

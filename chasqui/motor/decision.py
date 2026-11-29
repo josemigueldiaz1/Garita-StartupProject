@@ -123,17 +123,27 @@ def precedentes_similares(p: dict, solucion_ids: list[str], k: int = 4) -> pd.Da
     return prec[prec["sim"] >= 0.5].sort_values("sim", ascending=False).head(k)
 
 
+def niveles() -> list[dict]:
+    """Matriz de delegacion de la empresa: nivel 1, 2, ... con su cargo y su tope (el ultimo, sin tope)."""
+    return [{"nivel": i, "rol": n["rol"], "max_usd": n.get("max_usd")}
+            for i, n in enumerate(db.empresa()["aprobacion"]["niveles"], start=1)]
+
+
+def tope_terreno() -> float:
+    return float(db.empresa()["aprobacion"]["tope_terreno_usd"])
+
+
 def quien_decide(monto: float) -> tuple[int, str]:
-    for n in load_config().decision["niveles"]:
+    ns = niveles()
+    for n in ns:
         if n["max_usd"] is None or monto <= n["max_usd"]:
             return n["nivel"], n["rol"]
-    n = load_config().decision["niveles"][-1]
-    return n["nivel"], n["rol"]
+    return ns[-1]["nivel"], ns[-1]["rol"]
 
 
 def rol_de(nivel: int) -> str:
-    niveles = load_config().decision["niveles"]
-    return next((n["rol"] for n in niveles if n["nivel"] == nivel), niveles[-1]["rol"])
+    ns = niveles()
+    return next((n["rol"] for n in ns if n["nivel"] == nivel), ns[-1]["rol"])
 
 
 def fondo_disponible(mina_id: str) -> float:
@@ -247,21 +257,22 @@ def analizar(p: dict, ahora: datetime | None = None) -> Analisis:
     sla = float(d["sla_por_riesgo_h"][r.nivel])
     via_rapida = r.nivel == "Crítico"
     categoria = sols[0]["categoria"] if sols else p.get("categoria", "")
-    en_terreno = (rec.letra in ("A", "B") and rec.costo <= d["tope_terreno_usd"] and not via_rapida
+    en_terreno = (rec.letra in ("A", "B") and rec.costo <= tope_terreno() and not via_rapida
                   and normalizar(categoria) in {normalizar(c) for c in d["categorias_terreno"]})
     disponible = fondo_disponible(p["mina"])
     supera = rec.costo > disponible
+    tope_nivel = len(niveles())
     if en_terreno:
         nivel, rol, sla = 0, "Relacionista en terreno (fondo pre-aprobado)", 0.0
         escal, vence, restantes = 0, reg, 0.0
     else:
         nivel, rol = quien_decide(rec.costo)
         if supera:
-            nivel, rol = 3, rol_de(3)
-        # Escalamiento automatico: cada plazo vencido sube un nivel (hasta el comite).
+            nivel, rol = tope_nivel, rol_de(tope_nivel)
+        # Escalamiento automatico: cada plazo vencido sube un nivel (hasta el ultimo).
         transcurridas = ((dec or ahora) - reg).total_seconds() / 3600
         escal = 0 if p.get("estado") in ("Información solicitada",) or dec else int(transcurridas // sla)
-        nivel_ef = min(3, nivel + escal)
+        nivel_ef = min(tope_nivel, nivel + escal)
         if nivel_ef != nivel:
             nivel, rol = nivel_ef, rol_de(nivel_ef)
         vence = reg + timedelta(hours=sla * (escal + 1))

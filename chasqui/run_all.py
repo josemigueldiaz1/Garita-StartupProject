@@ -12,7 +12,7 @@ baja unos 140 MB del OECE y el modelo de Whisper; la segunda toma segundos.
 Pasos:
   bcrp        tipo de cambio del BCRP (API)                    -> data/processed/tipo_cambio.json
   oece        costo real de obras del Estado (API OCDS)        -> data/processed/costos_obras.parquet
-  territorio  minas y comunidades ficticias en distritos reales -> data/processed/comunidades.parquet
+  territorio  distritos del Peru (pobreza, limites, conflictos) y la empresa del demo -> data/processed/
   demo        notas de voz sinteticas, memorial y transcripcion -> data/demo/
   base        base SQLite del demo con su semilla              -> data/db/chasqui.db
   pruebas     pytest (motor, flujo y servidor MCP)

@@ -19,6 +19,7 @@ import sqlite3
 import threading
 from datetime import datetime
 from functools import lru_cache
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -98,11 +99,16 @@ def consulta(sql: str, params: tuple = ()) -> pd.DataFrame:
 
 
 def iniciar(forzar: bool = False) -> None:
-    """Crea la base y la llena con la semilla del demo si esta vacia (o si se fuerza)."""
+    """Crea la base y, si esta vacia (o se fuerza), la llena con los datos de ejemplo.
+
+    Los datos de ejemplo solo se cargan si las comunidades del demo existen en la empresa en
+    uso: una empresa propia empieza con la bandeja vacia.
+    """
     from . import semilla
 
     with _CANDADO:
         ruta = ruta_db()
+        nueva = not ruta.exists()
         if forzar and ruta.exists():
             for sufijo in ("", "-wal", "-shm"):
                 p = ruta.with_name(ruta.name + sufijo)
@@ -115,8 +121,24 @@ def iniciar(forzar: bool = False) -> None:
             con.commit()
         finally:
             con.close()
-    if vacia:
+    if vacia and (forzar or nueva) and semilla.compatible():
         semilla.sembrar()
+
+
+def vaciar() -> None:
+    """Borra peticiones, bitacora, compromisos y precedentes (se conservan los ajustes del modelo)."""
+    import shutil
+
+    with _CANDADO:
+        con = conectar()
+        try:
+            for t in ("peticiones", "eventos", "compromisos", "precedentes"):
+                con.execute(f"DELETE FROM {t}")
+            con.execute("DELETE FROM ajustes WHERE clave = 'inicio_piloto'")
+            con.commit()
+        finally:
+            con.close()
+    shutil.rmtree(ruta_db().parent / "audios", ignore_errors=True)
 
 
 # ------------------------------------------------------------------ peticiones
@@ -209,14 +231,63 @@ def guardar_ajuste(clave: str, valor) -> None:
 
 
 # ------------------------------------------------------------------ territorio
-@lru_cache(maxsize=1)
+# La empresa de demostracion vive en data/processed (versionada). Una empresa configurada en
+# "Mi empresa" vive junto a la base, en data/db/empresa, y tiene prioridad. Las tablas se leen
+# una vez y se vuelven a leer solas si el territorio cambia (la firma es la fecha de minas.json).
+def dir_empresa() -> Path:
+    return ruta_db().parent / "empresa"
+
+
+def dir_territorio() -> Path:
+    d = dir_empresa()
+    return d if (d / "minas.json").exists() else load_config().processed_dir
+
+
+def _firma() -> tuple[str, float]:
+    d = dir_territorio()
+    try:
+        return str(d), (d / "minas.json").stat().st_mtime
+    except OSError:
+        return str(d), 0.0
+
+
+@lru_cache(maxsize=4)
+def _comunidades(firma: tuple[str, float]) -> pd.DataFrame:
+    return pd.read_parquet(Path(firma[0]) / "comunidades.parquet")
+
+
+@lru_cache(maxsize=4)
+def _minas(firma: tuple[str, float]) -> list[dict]:
+    return json.loads((Path(firma[0]) / "minas.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=4)
+def _geojson(firma: tuple[str, float]) -> dict:
+    return json.loads((Path(firma[0]) / "distritos_zona.geojson").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=4)
+def _empresa(firma: tuple[str, float]) -> dict:
+    ruta = Path(firma[0]) / "empresa.json"
+    if ruta.exists():
+        return json.loads(ruta.read_text(encoding="utf-8"))
+    cfg = load_config()
+    return {"nombre": cfg.proyecto["empresa_demo"],
+            "aprobacion": {"niveles": [{"rol": n["rol"], "max_usd": n["max_usd"]} for n in cfg.decision["niveles"]],
+                           "tope_terreno_usd": float(cfg.decision["tope_terreno_usd"])}}
+
+
 def comunidades() -> pd.DataFrame:
-    return pd.read_parquet(load_config().processed_dir / "comunidades.parquet")
+    return _comunidades(_firma())
 
 
-@lru_cache(maxsize=1)
 def minas() -> list[dict]:
-    return json.loads((load_config().processed_dir / "minas.json").read_text(encoding="utf-8"))
+    return _minas(_firma())
+
+
+def empresa() -> dict:
+    """Nombre de la empresa y su matriz de aprobacion (quien decide segun el monto)."""
+    return _empresa(_firma())
 
 
 def mina(id_: str) -> dict:
@@ -243,16 +314,23 @@ def nombres_propios() -> list[str]:
 
 
 def costo_dia(mina_id: str) -> float:
-    """Costo por dia de paralizacion de la unidad: el ajuste de la app o el de territorio.yaml."""
-    return float(ajuste(f"costo_dia_{mina_id}", mina(mina_id)["costo_dia_usd"]))
+    """Costo por dia de paralizacion de la unidad (se edita en Mi empresa)."""
+    return float(mina(mina_id)["costo_dia_usd"])
 
 
-@lru_cache(maxsize=1)
 def distritos_geojson() -> dict:
-    return json.loads((load_config().processed_dir / "distritos_zona.geojson").read_text(encoding="utf-8"))
+    return _geojson(_firma())
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
+def _meta(ruta: str, _mtime: float) -> dict:
+    return json.loads(Path(ruta).read_text(encoding="utf-8"))
+
+
 def meta(nombre: str) -> dict:
-    ruta = load_config().processed_dir / f"meta_{nombre}.json"
-    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.exists() else {}
+    base = dir_territorio() if nombre == "territorio" else load_config().processed_dir
+    ruta = base / f"meta_{nombre}.json"
+    try:
+        return _meta(str(ruta), ruta.stat().st_mtime)
+    except OSError:
+        return {}
