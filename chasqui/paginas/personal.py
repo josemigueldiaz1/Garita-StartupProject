@@ -9,7 +9,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 import ui
-from motor import db, personal
+from motor import db
 from motor.config import load_config
 from motor.riesgo import COLORES
 from motor.texto import usd
@@ -41,7 +41,7 @@ with st.expander("📐 Supuestos del cálculo (editables)", expanded=False):
             "por trocha o 2 h si se llega a pie (📐). La espera en cola usa la fórmula de Erlang C (teoría de colas "
             "M/M/c).")
 
-ps = personal.por_sector(p, ui.mina_filtro())
+ps = ui.personal_por_sector(p, ui.mina_filtro())
 faltan = int(ps["faltan"].sum())
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Relacionistas que faltan", faltan, f"{usd(ps['costo_adicional_usd'].sum())} al año", delta_color="off", delta_arrow="off")
@@ -104,7 +104,7 @@ st.dataframe(ps[["mina_nombre", "sector_nombre", "comunidades_lista", "relacioni
 
 # --- Mapa: comunidades por demora, con la oficina de cada unidad
 st.subheader("Mapa de cobertura")
-niveles = personal.nivel_comunidades(ui.mina_filtro())
+niveles = ui.niveles(ui.mina_filtro())
 coms = niveles.merge(ps[["mina", "sector", "faltan"]], on=["mina", "sector"], how="left")
 mp = folium.Map(location=[coms["lat"].mean(), coms["lon"].mean()], zoom_start=6 if not ui.mina_filtro() else 10,
                 tiles="OpenStreetMap")

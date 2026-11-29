@@ -92,7 +92,7 @@ def _abiertas(version: str, minuto: str) -> pd.DataFrame:
             "dias_al_plazo": a.riesgo.dias_al_plazo, "monto_pedido": a.monto_pedido, "costo_catalogo": a.costo_catalogo,
             "recomendada": f"{a.recomendada.letra} · {a.recomendada.nombre}", "costo_recomendada": a.recomendada.costo,
             "rol": a.rol, "nivel_decision": a.nivel, "sla_h": a.sla_h, "horas_restantes": a.horas_restantes,
-            "escalamientos": a.escalamientos, "en_terreno": a.en_terreno,
+            "escalamientos": a.escalamientos, "en_terreno": a.en_terreno, "lam": a.riesgo.lam,
         })
     out = pd.DataFrame(filas)
     if not out.empty:
@@ -103,6 +103,77 @@ def _abiertas(version: str, minuto: str) -> pd.DataFrame:
 def abiertas() -> pd.DataFrame:
     """Peticiones abiertas con su analisis. Se recalcula si hay eventos nuevos o cambia el minuto."""
     return _abiertas(version_datos(), db.ahora().strftime("%Y%m%d%H%M"))
+
+
+# --- Calculos pesados en cache: se rehacen solo si cambia la bitacora (alguien registro o decidio algo)
+def lambdas() -> list[float]:
+    ab = abiertas()
+    return list(ab["lam"]) if not ab.empty else []
+
+
+@st.cache_data(show_spinner=False, ttl=600)
+def _ciclo(version: str) -> dict:
+    from motor import negocio
+
+    return negocio.ciclo_medido()
+
+
+def ciclo_medido() -> dict:
+    return _ciclo(version_datos())
+
+
+def caso(**kw) -> dict:
+    from motor import negocio
+
+    return negocio.caso(lams=lambdas(), medido=ciclo_medido(), **kw)
+
+
+@st.cache_data(show_spinner="Armando el plan…", ttl=600)
+def _plan(mina_id: str, version: str) -> pd.DataFrame:
+    from motor import plan
+
+    return plan.plan_mina(mina_id)
+
+
+def plan_mina(mina_id: str) -> pd.DataFrame:
+    return _plan(mina_id, version_datos())
+
+
+@st.cache_data(show_spinner="Priorizando soluciones…", ttl=600)
+def _sugeridas(version: str) -> pd.DataFrame:
+    from motor import plan
+
+    return plan.sugeridas_global(500)
+
+
+def sugeridas() -> pd.DataFrame:
+    return _sugeridas(version_datos())
+
+
+@st.cache_data(show_spinner=False, ttl=600)
+def _niveles(mina_id: str | None, version: str) -> pd.DataFrame:
+    from motor import personal
+
+    return personal.nivel_comunidades(mina_id)
+
+
+def niveles(mina_id: str | None) -> pd.DataFrame:
+    return _niveles(mina_id, version_datos())
+
+
+@st.cache_data(show_spinner="Calculando cobertura…", ttl=600)
+def _personal(params_json: str, mina_id: str | None, version: str) -> pd.DataFrame:
+    import json
+
+    from motor import personal
+
+    return personal.por_sector(json.loads(params_json), mina_id)
+
+
+def personal_por_sector(params: dict, mina_id: str | None) -> pd.DataFrame:
+    import json
+
+    return _personal(json.dumps(params, sort_keys=True, ensure_ascii=False), mina_id, version_datos())
 
 
 def texto_sla(h: float) -> str:

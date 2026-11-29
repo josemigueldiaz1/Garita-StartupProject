@@ -12,16 +12,29 @@ texto_ankas_qocha,texto,reglas,0.0,True,YURAQ-01,True,,True,,True,5.0,True,Ultim
 texto_chaska,texto,reglas,0.0,True,YURAQ-05,True,400000.0,True,PEN,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['EDU-BECA-TEC']
 texto_sachapata,texto,reglas,0.0,True,YURAQ-02,True,420000.0,True,USD,True,20.0,True,Ninguna,True,Derecho territorial o servidumbre,True,['TIE-SERVIDUMBRE']
 texto_mayupata,texto,reglas,0.0,True,WAYRA-07,True,1500000.0,True,PEN,True,9.0,True,Ninguna,False,Expectativa de beneficios o desarrollo,True,['RIE-SISTEMA']
-audio_hatun_ayllu,audio,IA (DeepSeek),0.000802014,True,WAYRA-04,True,7500000.0,True,PEN,True,4.0,True,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,"['TIE-SERVIDUMBRE', 'DEP-COLISEO']"
-audio_nueva_esperanza,audio,IA (DeepSeek),0.00048820199999999997,True,QORI-01,True,300000.0,True,PEN,True,6.0,True,Ultimátum con fecha,True,Incumplimiento de un acuerdo previo,True,"['EMP-EMPLEO', 'EMP-CAPACITA']"
-audio_puka_rumi,audio,IA (DeepSeek),0.000315558,True,WAYRA-03,True,3000000.0,True,PEN,True,10.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,"['DEP-COLISEO', 'EDU-BECA-TEC']"
-audio_llaqta_sumaq,audio,IA (DeepSeek),0.000485352,True,YURAQ-04,True,,True,,True,9.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AGU-MONITOREO', 'AGU-POTABLE']"
-memorial_mayu_pata,ocr,IA (DeepSeek),0.00029620799999999995,True,YURAQ-06,True,4500000.0,True,PEN,True,15.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['CON-ANTENA', 'INF-CAMINO']"
-texto_inti_pampa,texto,IA (DeepSeek),0.00022750799999999996,True,WAYRA-05,True,2000000.0,True,USD,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['INF-PISTAS', 'DEP-PARQUE']"
-texto_yana_orqo,texto,IA (DeepSeek),0.000221058,True,WAYRA-06,True,,True,,True,14.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,['CON-ANTENA']
-texto_ichu_pampa,texto,IA (DeepSeek),0.000239958,True,QORI-04,True,,True,,True,,True,Medida en curso,True,Incumplimiento de un acuerdo previo,True,['AGU-POTABLE']
-texto_santa_rosa,texto,IA (DeepSeek),0.00020875799999999997,True,QORI-02,True,150000.0,True,USD,True,24.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['SAL-AMBULANCIA']
-texto_ankas_qocha,texto,IA (DeepSeek),0.000246558,True,YURAQ-01,True,,True,,True,5.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AMB-POLVO', None]"
-texto_chaska,texto,IA (DeepSeek),0.000236808,True,YURAQ-05,True,400000.0,True,PEN,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['EDU-BECA-TEC']
-texto_sachapata,texto,IA (DeepSeek),0.000466302,True,YURAQ-02,True,420000.0,True,USD,True,20.0,False,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,['TIE-SERVIDUMBRE']
-texto_mayupata,texto,IA (DeepSeek),0.00024415799999999996,True,WAYRA-07,True,1500000.0,True,PEN,False,40.0,True,Ninguna,False,Expectativa de beneficios o desarrollo,True,"[None, 'RIE-SISTEMA']"
+audio_hatun_ayllu,audio,IA (DeepSeek),0.000643638,True,WAYRA-04,True,7500000.0,True,PEN,True,4.0,True,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,"['TIE-SERVIDUMBRE', 'DEP-COLISEO']"
+audio_nueva_esperanza,audio,IA (DeepSeek),0.000321042,True,QORI-01,True,300000.0,True,PEN,True,6.0,True,Ultimátum con fecha,True,Incumplimiento de un acuerdo previo,True,"['EMP-EMPLEO', 'EMP-CAPACITA']"
+audio_puka_rumi,audio,IA (DeepSeek),0.000296742,True,WAYRA-03,True,3000000.0,True,PEN,True,10.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,"['DEP-COLISEO', 'EDU-BECA-TEC']"
+audio_llaqta_sumaq,audio,IA (DeepSeek),0.000307992,True,YURAQ-04,True,,True,,True,9.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AGU-MONITOREO', 'AGU-POTABLE']"
+memorial_mayu_pata,ocr,IA (DeepSeek),0.000265776,True,YURAQ-06,True,4500000.0,True,PEN,True,15.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['CON-ANTENA', 'INF-CAMINO']"
+texto_inti_pampa,texto,IA (DeepSeek),0.00023170799999999998,True,WAYRA-05,True,2000000.0,True,USD,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['INF-PISTAS', 'DEP-PARQUE']"
+texto_yana_orqo,texto,IA (DeepSeek),0.000208458,True,WAYRA-06,True,,True,,True,14.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,['CON-ANTENA']
+texto_ichu_pampa,texto,IA (DeepSeek),0.000242358,True,QORI-04,True,,True,,True,,True,Medida en curso,True,Incumplimiento de un acuerdo previo,True,['AGU-POTABLE']
+texto_santa_rosa,texto,IA (DeepSeek),0.00021355799999999998,True,QORI-02,True,150000.0,True,USD,True,24.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['SAL-AMBULANCIA']
+texto_ankas_qocha,texto,IA (DeepSeek),0.000247158,True,YURAQ-01,True,,True,,True,5.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AMB-POLVO', None]"
+texto_chaska,texto,IA (DeepSeek),0.00022840799999999999,True,YURAQ-05,True,400000.0,True,PEN,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['EDU-BECA-TEC']
+texto_sachapata,texto,IA (DeepSeek),0.0004960019999999999,True,YURAQ-02,True,420000.0,True,USD,True,20.0,False,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,['TIE-SERVIDUMBRE']
+texto_mayupata,texto,IA (DeepSeek),0.000236958,True,WAYRA-07,True,1500000.0,True,PEN,True,9.0,True,Ninguna,False,Expectativa de beneficios o desarrollo,True,['RIE-SISTEMA']
+audio_hatun_ayllu,audio,IA (DeepSeek) + Python,0.000643638,True,WAYRA-04,True,7500000.0,True,PEN,True,4.0,True,Ultimátum con fecha,True,Derecho territorial o servidumbre,True,"['TIE-SERVIDUMBRE', 'DEP-COLISEO']"
+audio_nueva_esperanza,audio,IA (DeepSeek) + Python,0.000319842,True,QORI-01,True,300000.0,True,PEN,True,6.0,True,Ultimátum con fecha,True,Incumplimiento de un acuerdo previo,True,"['EMP-EMPLEO', 'EMP-CAPACITA']"
+audio_puka_rumi,audio,IA (DeepSeek) + Python,0.000287142,True,WAYRA-03,True,3000000.0,True,PEN,True,10.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,"['DEP-COLISEO', 'EDU-BECA-TEC']"
+audio_llaqta_sumaq,audio,IA (DeepSeek) + Python,0.000307992,True,YURAQ-04,True,,True,,True,9.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AGU-MONITOREO', 'AGU-POTABLE']"
+memorial_mayu_pata,ocr,IA (DeepSeek) + Python,0.000265776,True,YURAQ-06,True,4500000.0,True,PEN,True,15.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['CON-ANTENA', 'INF-CAMINO']"
+texto_inti_pampa,texto,IA (DeepSeek) + Python,0.00022750799999999996,True,WAYRA-05,True,2000000.0,True,USD,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,"['INF-PISTAS', 'DEP-PARQUE']"
+texto_yana_orqo,texto,IA (DeepSeek) + Python,0.000208458,True,WAYRA-06,True,,True,,True,14.0,True,Ultimátum con fecha,True,Expectativa de beneficios o desarrollo,True,['CON-ANTENA']
+texto_ichu_pampa,texto,IA (DeepSeek) + Python,0.000235758,True,QORI-04,True,,True,,True,,True,Medida en curso,True,Incumplimiento de un acuerdo previo,True,['AGU-POTABLE']
+texto_santa_rosa,texto,IA (DeepSeek) + Python,0.00020695799999999998,True,QORI-02,True,150000.0,True,USD,True,24.0,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['SAL-AMBULANCIA']
+texto_ankas_qocha,texto,IA (DeepSeek) + Python,0.00023335800000000002,True,YURAQ-01,True,,True,,True,5.0,True,Ultimátum con fecha,True,Impacto ambiental percibido,True,"['AMB-POLVO', None]"
+texto_chaska,texto,IA (DeepSeek) + Python,0.00022840799999999999,True,YURAQ-05,True,400000.0,True,PEN,True,,True,Ninguna,True,Expectativa de beneficios o desarrollo,True,['EDU-BECA-TEC']
+texto_sachapata,texto,IA (DeepSeek) + Python,0.000498702,True,YURAQ-02,True,420000.0,True,USD,True,20.0,True,Ninguna,True,Derecho territorial o servidumbre,True,['TIE-SERVIDUMBRE']
+texto_mayupata,texto,IA (DeepSeek) + Python,0.00021475799999999998,True,WAYRA-07,True,1500000.0,True,PEN,True,9.0,True,Ninguna,False,Expectativa de beneficios o desarrollo,True,['RIE-SISTEMA']

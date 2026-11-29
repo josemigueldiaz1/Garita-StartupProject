@@ -141,14 +141,15 @@ flowchart LR
 | Whisper small (4 notas de voz, 192 s) | **3.0 %** de error por palabra; 28 s de proceso en CPU |
 | Whisper base | 4.6 % de error por palabra; 11 s |
 | Extracción por reglas, 13 casos etiquetados (4 audios, 1 memorial escaneado, 8 textos) × 7 campos | **97 %** de aciertos: comunidad, monto, moneda, plazo y medida 100 %; base del reclamo 92 %; solución principal 85 % |
-| Extracción con el LLM (DeepSeek), mismos 13 casos | **97 %** de aciertos: comunidad, monto, moneda y **solución principal 100 %**; plazo, medida y base del reclamo 92 %. Costo de los 13 casos: US$ 0.0045 |
+| Extracción con el LLM solo (DeepSeek), mismos 13 casos | **97 % a 98 %** según la corrida: comunidad, monto, moneda y **solución principal 100 %**; falla en fechas y en amenazas |
+| **Extracción con el LLM + Python (lo que usa la app)** | **99 %**: seis de los siete campos al 100 %; base del reclamo 92 %. Costo de los 13 casos: US$ 0.004 |
 
-Los dos aciertan lo mismo en promedio, pero fallan en cosas distintas:
+Las reglas y el LLM fallan en cosas distintas:
 
 - **Las reglas se equivocan en qué piden** (85 %): "la posta está lejos" lleva a sugerir una posta cuando piden una ambulancia; "el polvo afecta los pastos" lleva a un proyecto productivo en vez del control de polvo. El LLM acierta la solución en los 13 casos, y es el campo que más importa porque de él sale el costo.
-- **El LLM se equivoca en cuentas y matices**: convirtió "plazo: fin de mes" en 40 días en vez de 9, y leyó como ultimátum un plazo de 20 días que no anunciaba ninguna medida. Las reglas calculan las fechas sin error.
+- **El LLM se equivoca en cuentas y matices, y no siempre igual**: en una corrida convirtió "plazo: fin de mes" en 40 días en vez de 9; en las dos leyó como ultimátum un plazo de 20 días que no anunciaba ninguna medida.
 
-Por eso el relacionista **revisa la ficha antes de enviarla**, y el siguiente paso natural es combinar ambos: el LLM entiende qué piden y Python calcula las fechas, igual que ya calcula los costos.
+Por eso la app combina ambos ([`motor/extraccion.py`](motor/extraccion.py), `reconciliar`): **el LLM entiende qué piden y Python calcula las fechas y revisa que una amenaza nombre una medida** (paro, bloqueo, marcha, toma…), igual que ya calcula los costos. Cada corrección se muestra en pantalla ("Python corrigió a la IA: …"). El único error que queda es discutible: si "el río baja mucho en época seca", sin culpar a la mina, es un reclamo ambiental o una expectativa. Aun así, el relacionista **revisa la ficha antes de enviarla**.
 
 ## 8. Cómo correrlo
 
@@ -180,6 +181,8 @@ La app abre en `http://localhost:8501` y funciona **sin clave** (la extracción 
 3. URL sugerida: `chasqui-comunidades`.
 
 Streamlit Cloud usa el `requirements.txt` y el `.streamlit/config.toml` de esta carpeta (no los de Garita), y el `packages.txt` de la raíz (ya trae las librerías del sistema que necesita el OCR). La app de Garita no cambia. La base del demo vive mientras la app está encendida: lo que registre un celular aparece al instante en la bandeja de otra computadora; al reiniciarse, vuelve a los datos de demostración.
+
+**La app se duerme.** En el plan gratuito, Streamlit Community Cloud pone a dormir las apps que pasan 12 horas sin visitas ([documentación](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app)). Cualquiera que entre puede despertarla con el botón «Yes, get this app back up!»; tarda un par de minutos y vuelve con los datos de demostración. Antes de mostrarla, conviene abrirla unos minutos antes.
 
 ## Límites y hoja de ruta
 

@@ -106,10 +106,35 @@ def test_extraccion_con_llm_simulado(base, monkeypatch, tmp_path):
     monkeypatch.setattr(llm.ClienteLLM, "_api", lambda self: falso)
     coms = base.comunidades()
     e, com, meta = extraccion.extraer("texto de la nota", coms[coms["mina"] == "WAYRA"], "Unidad Wayra")
-    assert meta["extractor"] == "IA (DeepSeek)"
+    assert meta["extractor"].startswith("IA (DeepSeek)")
     assert com == "WAYRA-03"
     assert [p.solucion_id for p in e.pedidos] == ["DEP-COLISEO"], "los IDs inventados se descartan"
     assert llamadas[0]["response_format"] == {"type": "json_object"}
+
+
+def test_python_corrige_fechas_y_amenazas_de_la_ia(base):
+    """Los dos errores que tuvo DeepSeek en la evaluacion: 'fin de mes' como 40 dias y un plazo leido como ultimatum."""
+    from motor.esquemas import PeticionExtraida
+
+    coms = base.comunidades()
+    ia = PeticionExtraida(titulo="Revestir canal", resumen="r", categoria="Agua y saneamiento", plazo_dias=40,
+                          medida="Ultimátum con fecha")
+    ajustes = extraccion.reconciliar(ia, "Los regantes piden revestir el canal. Plazo: fin de mes.", coms,
+                                     date(2026, 11, 21))
+    assert ia.plazo_dias == 9 and ia.medida == "Ninguna"
+    assert len(ajustes) == 2
+    con_amenaza = PeticionExtraida(titulo="t", resumen="r", categoria="Otro", plazo_dias=None,
+                                   medida="Ultimátum con fecha")
+    extraccion.reconciliar(con_amenaza, "Si no responden, se movilizarán hasta la mina.", coms, date(2026, 11, 21))
+    assert con_amenaza.medida == "Anuncio verbal", "una amenaza sin plazo no es un ultimátum, pero no se borra"
+
+
+def test_relacionista_detectado_aunque_whisper_lo_escriba_mal(base):
+    nombres = base.relacionistas()
+    assert reglas.identificar_relacionista("Buenos días, habla Arwen Kawa, relacionista del sector", nombres) == \
+        "Edwin Ccahua"
+    assert reglas.identificar_relacionista("Hola, soy Doris Rebasa, del sector Parcoy", nombres) == "Doris Rebaza"
+    assert reglas.identificar_relacionista("Buenas tardes, ingeniera Norma, le saluda el presidente", nombres) is None
 
 
 def test_llm_json_invalido_cae_a_reglas(base, monkeypatch):

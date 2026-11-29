@@ -47,10 +47,12 @@ def lambdas() -> list[float]:
 
 
 def caso(dias_hoy: float | None = None, dias_chasqui: float | None = None, dias_paro: float | None = None,
-         fraccion: float | None = None, costo_chasqui: float | None = None, costo_dia: float | None = None) -> dict:
+         fraccion: float | None = None, costo_chasqui: float | None = None, costo_dia: float | None = None,
+         lams: list[float] | None = None, medido: dict | None = None) -> dict:
+    """lams y medido se pueden pasar ya calculados: analizar todas las peticiones es lo que mas tarda."""
     n = load_config().negocio
     dias_hoy = float(dias_hoy if dias_hoy is not None else n["dias_respuesta_hoy"])
-    medido = ciclo_medido()
+    medido = medido or ciclo_medido()
     if dias_chasqui is None:
         dias_chasqui = (medido["despues_horas"] or 36) / 24
     dias_paro = float(dias_paro if dias_paro is not None else n["dias_paralizacion_previstos"])
@@ -58,7 +60,7 @@ def caso(dias_hoy: float | None = None, dias_chasqui: float | None = None, dias_
     costo_chasqui = float(costo_chasqui if costo_chasqui is not None else n["costo_chasqui_anual_usd"])
     if costo_dia is None:
         costo_dia = sum(db.costo_dia(m["id"]) for m in db.minas()) / len(db.minas())
-    lams = lambdas() or [0.02]
+    lams = (lams if lams is not None else lambdas()) or [0.02]
     esc_hoy = sum(1 - math.exp(-lam * dias_hoy) for lam in lams)
     esc_chasqui = sum(1 - math.exp(-lam * dias_chasqui) for lam in lams)
     reduccion = 1 - esc_chasqui / esc_hoy if esc_hoy else 0.0
@@ -71,14 +73,3 @@ def caso(dias_hoy: float | None = None, dias_chasqui: float | None = None, dias_
             "horas_que_pagan": costo_chasqui / (costo_dia / 24) if costo_dia else None,
             "escalamientos_hoy": esc_hoy, "escalamientos_chasqui": esc_chasqui, "peticiones": len(lams),
             "medido": medido}
-
-
-def curva(dias_max: int = 40) -> pd.DataFrame:
-    """Dias de paro evitados segun el tiempo de respuesta (para el grafico)."""
-    base = caso()
-    filas = []
-    for d in [0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 20, 30, 40][: dias_max]:
-        c = caso(dias_chasqui=d)
-        filas.append({"dias_respuesta": d, "dias_evitados": c["dias_evitados"], "ahorro_usd": c["ahorro_usd"]})
-    _ = base
-    return pd.DataFrame(filas)

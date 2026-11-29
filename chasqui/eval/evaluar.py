@@ -13,8 +13,9 @@ Dos preguntas, medidas con datos que conocemos de antemano:
    porque Whisper escribe cifras y el texto original palabras: eso no es un error.
 2. **¿Que tan bien se entiende la peticion?** 13 casos etiquetados a mano (las 4 notas de
    voz, el memorial escaneado y 8 textos) y siete campos por caso: comunidad, monto,
-   moneda, plazo, medida de fuerza, base del reclamo y solucion principal. Se compara la
-   extraccion por reglas con la del LLM (si hay DEEPSEEK_API_KEY).
+   moneda, plazo, medida de fuerza, base del reclamo y solucion principal. Se comparan tres
+   extractores: reglas, el LLM solo y el LLM corregido por Python (fechas y amenazas), que es
+   el que usa la app. Los dos ultimos solo si hay DEEPSEEK_API_KEY.
 
 Salidas en eval/resultados/.
 """
@@ -101,14 +102,15 @@ def _acierto(campo: str, esperado, obtenido) -> bool:
     return esperado == obtenido
 
 
-def evaluar_extraccion(usar_ia: bool) -> pd.DataFrame:
+def evaluar_extraccion(usar_ia: bool, reconciliar: bool = True) -> pd.DataFrame:
     cfg = load_config()
     casos = yaml.safe_load((RAIZ / "eval" / "casos.yaml").read_text(encoding="utf-8"))["casos"]
     coms = db.comunidades()
     filas = []
     for c in casos:
         texto = _texto_caso(c, cfg)
-        e, com, meta = extraccion.extraer(texto, coms, db.mina(c["mina"])["nombre"], hoy=HOY, usar_ia=usar_ia)
+        e, com, meta = extraccion.extraer(texto, coms, db.mina(c["mina"])["nombre"], hoy=HOY, usar_ia=usar_ia,
+                                          reconciliar_ia=reconciliar)
         obtenido = {"comunidad": com, "monto": e.monto_pedido, "moneda": e.moneda if e.monto_pedido else None,
                     "plazo_dias": e.plazo_dias, "medida": e.medida, "base": e.base,
                     "solucion": [p.solucion_id for p in e.pedidos]}
@@ -141,7 +143,9 @@ def main() -> None:
 
     resultados = [evaluar_extraccion(False)]
     if Config.credencial("DEEPSEEK_API_KEY"):
-        resultados.append(evaluar_extraccion(True))
+        # La IA sola y la IA corregida por Python (fechas y medidas): lo que usa la app.
+        resultados.append(evaluar_extraccion(True, reconciliar=False))
+        resultados.append(evaluar_extraccion(True, reconciliar=True))
     ex = pd.concat(resultados, ignore_index=True)
     ex.to_csv(SALIDA / "extraccion_por_caso.csv", index=False)
     resumen = ex.groupby("extractor")[CAMPOS].mean().assign(promedio=lambda d: d.mean(axis=1),

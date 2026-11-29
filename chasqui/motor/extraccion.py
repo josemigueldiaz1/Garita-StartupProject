@@ -60,10 +60,40 @@ Texto registrado en terreno (canal: {canal}):
 \"\"\"{texto}\"\"\""""
 
 
-def extraer(texto: str, candidatas: pd.DataFrame, mina_nombre: str, canal: str = "",
-            hoy: date | None = None, usar_ia: bool = True) -> tuple[PeticionExtraida, str | None, dict]:
+# --- 08.5 Reconciliacion: el LLM entiende, Python calcula
+def reconciliar(obj: PeticionExtraida, texto: str, candidatas: pd.DataFrame, hoy: date) -> list[str]:
     """
-    Devuelve (peticion, comunidad_id, meta). meta dice quien extrajo, en cuanto tiempo y a que costo.
+    Corrige lo que el LLM hace peor que unas reglas deterministas (ver eval/evaluar.py):
+
+    - **Fechas.** "Plazo: fin de mes" el 21 de noviembre son 9 dias; el LLM dijo 40. Si las
+      reglas encuentran una expresion de plazo, el numero de dias lo calcula Python.
+    - **Amenazas.** Un plazo sin ninguna medida anunciada (paro, bloqueo, marcha, toma...) no
+      es un ultimatum. Si el texto no nombra ninguna medida, la medida es "Ninguna".
+    - **Consistencia.** "Ultimatum con fecha" sin plazo pasa a "Anuncio verbal".
+
+    Devuelve la lista de ajustes hechos, para mostrarlos en la app.
+    """
+    ajustes = []
+    r, _ = reglas.extraer(texto, candidatas, hoy)
+    if r.plazo_dias is not None and r.plazo_dias != obj.plazo_dias:
+        ajustes.append(f"plazo recalculado por Python: {r.plazo_dias} días (la IA dijo "
+                       f"{obj.plazo_dias if obj.plazo_dias is not None else 'nada'})")
+        obj.plazo_dias = r.plazo_dias
+    if obj.medida != "Ninguna" and not reglas.nombra_medida(texto):
+        ajustes.append(f"medida «{obj.medida}» descartada: el texto no anuncia paro, bloqueo, marcha ni toma")
+        obj.medida = "Ninguna"
+    if obj.medida == "Ultimátum con fecha" and obj.plazo_dias is None:
+        ajustes.append("ultimátum sin plazo: pasa a anuncio verbal")
+        obj.medida = "Anuncio verbal"
+    return ajustes
+
+
+def extraer(texto: str, candidatas: pd.DataFrame, mina_nombre: str, canal: str = "",
+            hoy: date | None = None, usar_ia: bool = True,
+            reconciliar_ia: bool = True) -> tuple[PeticionExtraida, str | None, dict]:
+    """
+    Devuelve (peticion, comunidad_id, meta). meta dice quien extrajo, en cuanto tiempo, a que costo y
+    que corrigio Python sobre lo que dijo la IA.
     """
     hoy = hoy or date.today()
     t0 = time.perf_counter()
@@ -88,8 +118,10 @@ def extraer(texto: str, candidatas: pd.DataFrame, mina_nombre: str, canal: str =
                     com_id = reglas.identificar_comunidad(texto, candidatas)[0]
                 # El LLM a veces devuelve un ID que no existe: se descarta, no se inventa.
                 obj.pedidos = [p for p in obj.pedidos if not p.solucion_id or p.solucion_id in cat.catalogo()]
-                meta = {"extractor": "IA (DeepSeek)", "costo_usd": uso["costo_usd"],
-                        "tokens": uso["tokens_entrada"] + uso["tokens_salida"], "aviso": ""}
+                ajustes = reconciliar(obj, texto, candidatas, hoy) if reconciliar_ia else []
+                meta = {"extractor": "IA (DeepSeek) + Python" if reconciliar_ia else "IA (DeepSeek)",
+                        "costo_usd": uso["costo_usd"], "tokens": uso["tokens_entrada"] + uso["tokens_salida"],
+                        "aviso": "", "ajustes": ajustes}
                 meta["segundos"] = round(time.perf_counter() - t0, 1)
                 return obj, com_id, meta
             meta["aviso"] = motivo

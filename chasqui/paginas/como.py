@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
-from motor import db, negocio
+from motor import db
 from motor.config import load_config
 from motor.llm import ClienteLLM
 from motor.riesgo import FACTORES
@@ -36,7 +36,7 @@ las comunidades que hay que amenazar para ser atendidas.
 """)
 
 # --- Diagrama del flujo con los tiempos medidos
-med = negocio.ciclo_medido()
+med = ui.ciclo_medido()
 st.subheader("El flujo: de terreno a la decisión")
 st.graphviz_chart("""
 digraph {
@@ -71,7 +71,8 @@ st.markdown(f"""
 st.subheader("Qué herramienta hace cada cosa")
 st.dataframe(pd.DataFrame([
     ("Whisper (faster-whisper, modelo abierto)", "Voz → texto en el servidor, con detector de voz y vocabulario", "13 · De la voz al texto"),
-    ("LLM DeepSeek con salida JSON + Pydantic", "Texto → petición estructurada ligada al catálogo", "08 · LLMs y salidas estructuradas"),
+    ("LLM DeepSeek con salida JSON + Pydantic", "Texto → petición ligada al catálogo; Python recalcula fechas y "
+     "revisa amenazas (99 % de aciertos en la evaluación)", "08 · LLMs y salidas estructuradas"),
     ("RapidOCR (PP-OCR) + PyMuPDF", "Foto o PDF del memorial → texto, con triaje", "10 · Document AI"),
     ("API OCDS del OECE y API del BCRP", "Costo real de 8 mil obras y tipo de cambio", "03 · Scraping y APIs"),
     ("Hugging Face Hub", "Pobreza distrital del dataset del curso y modelos de Whisper", "09 · Hugging Face"),
@@ -126,6 +127,8 @@ st.markdown("""
 - **Datos de la mina.** Costos por día, días de paro previstos, precedentes y compromisos deben venir de la empresa.
 - **Base de datos.** En Streamlit Cloud el demo vuelve a sus datos iniciales cuando la app se reinicia; un piloto
   usa PostgreSQL.
+- **La app se duerme.** En el plan gratuito de Streamlit, tras 12 horas sin visitas la app se apaga; cualquiera puede
+  despertarla con el botón «Yes, get this app back up!» y vuelve con los datos de demostración.
 - **Personas.** Chasqui no guarda datos personales de comuneros. Los audios de ejemplo son voces sintéticas.
 """)
 

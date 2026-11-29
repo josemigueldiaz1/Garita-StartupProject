@@ -26,13 +26,11 @@ mina_id = st.segmented_control("Unidad minera", minas, default=filtro if filtro 
                                format_func=lambda x: f"{db.mina(x)['nombre']} · {db.mina(x)['mineral'].lower()}",
                                key="plan_mina") or minas[0]
 m = db.mina(mina_id)
-pl = plan.plan_mina(mina_id)
+pl = ui.plan_mina(mina_id)
 res = plan.resumen(pl)
 coms = db.comunidades()
 coms = coms[coms["mina"] == mina_id]
-from motor.personal import nivel_comunidades  # noqa: E402
-
-niveles = nivel_comunidades(mina_id).set_index("id")["nivel"]
+niveles = ui.niveles(mina_id).set_index("id")["nivel"]
 fondo = float(m["fondo_social_anual_usd"])
 
 k1, k2, k3, k4 = st.columns(4)

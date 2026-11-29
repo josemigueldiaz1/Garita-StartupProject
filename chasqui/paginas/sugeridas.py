@@ -8,7 +8,7 @@ import streamlit as st
 
 import ui
 from motor import catalogo as cat
-from motor import db, negocio, plan
+from motor import db
 from motor.config import load_config
 from motor.texto import horas_txt, usd
 
@@ -18,7 +18,7 @@ st.title("💡 Soluciones sugeridas")
 st.markdown("Lo que recomendamos hacer primero en las tres unidades, y **los números que lo respaldan**: cuánto "
             "cuesta, a cuántas familias llega y cuánta pérdida por paralización ayuda a evitar.")
 
-todo = plan.sugeridas_global(500)
+todo = ui.sugeridas()
 top = todo.head(15)
 total = top["total"].sum()
 evitado = top["riesgo_evitado"].sum()
@@ -71,7 +71,7 @@ ui.nota("Orden: compromisos vencidos, peticiones de riesgo alto o crítico, y lu
 # --- Caso de negocio de Chasqui
 st.divider()
 st.subheader("¿Cuánto ahorra responder más rápido?")
-med = negocio.ciclo_medido()
+med = ui.ciclo_medido()
 with st.expander("📐 Supuestos (cámbialos por los datos de la mina)", expanded=True):
     s1, s2, s3 = st.columns(3)
     dias_hoy = s1.slider("Días de registro a respuesta, hoy", 5, 60, int(n["dias_respuesta_hoy"]),
@@ -88,17 +88,18 @@ with st.expander("📐 Supuestos (cámbialos por los datos de la mina)", expande
                                      "US$ 9.5 M por día sin exportar.")
     costo_ch = s6.number_input("Costo anual de Chasqui (US$)", 10_000, 2_000_000, int(n["costo_chasqui_anual_usd"]),
                                10_000)
-c = negocio.caso(dias_hoy, dias_ch, dias_paro, frac, costo_ch, costo_dia)
+supuestos = dict(dias_hoy=dias_hoy, dias_paro=dias_paro, fraccion=frac, costo_chasqui=costo_ch, costo_dia=costo_dia)
+c = ui.caso(dias_chasqui=dias_ch, **supuestos)
+SIN_FLECHA = dict(delta_color="off", delta_arrow="off")
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Escalamientos que se evitan", f"{c['reduccion_escalamiento']:.0%}",
-          f"de {c['escalamientos_hoy']:.1f} a {c['escalamientos_chasqui']:.1f} esperados", delta_color="off", delta_arrow="off")
-m2.metric("Días de paro evitados al año", f"{c['dias_evitados']:.1f}", f"de {dias_paro} previstos", delta_color="off", delta_arrow="off")
+          f"de {c['escalamientos_hoy']:.1f} a {c['escalamientos_chasqui']:.1f} esperados", **SIN_FLECHA)
+m2.metric("Días de paro evitados al año", f"{c['dias_evitados']:.1f}", f"de {dias_paro} previstos", **SIN_FLECHA)
 m3.metric("Ahorro al año", usd(c["ahorro_usd"]), f"{c['retorno']:.0f} veces el costo de Chasqui" if c["retorno"]
-          else None, delta_color="off", delta_arrow="off")
-m4.metric("Chasqui se paga con", horas_txt(c["horas_que_pagan"]), "de paralización evitada", delta_color="off", delta_arrow="off")
+          else None, **SIN_FLECHA)
+m4.metric("Chasqui se paga con", horas_txt(c["horas_que_pagan"]), "de paralización evitada", **SIN_FLECHA)
 
-cv = pd.DataFrame([{**negocio.caso(dias_hoy, d, dias_paro, frac, costo_ch, costo_dia), "d": d}
-                   for d in [0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 20, 25, 30]])
+cv = pd.DataFrame([{**ui.caso(dias_chasqui=d, **supuestos), "d": d} for d in [0.25, 0.5, 1, 2, 3, 5, 7, 10, 14, 20, 25, 30]])
 linea = alt.Chart(cv).mark_line(color=ui.AZUL, strokeWidth=2, point=alt.OverlayMarkDef(size=60, color=ui.AZUL)).encode(
     x=alt.X("d:Q", title="Días de registro a respuesta"),
     y=alt.Y("dias_evitados:Q", title="Días de paro evitados al año"),

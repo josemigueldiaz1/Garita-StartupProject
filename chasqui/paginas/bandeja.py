@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import ui
-from motor import db, flujo, negocio
+from motor import db, flujo
 from motor.texto import horas_txt, usd
 
 flujo.revisar_escalamientos()
@@ -23,8 +23,8 @@ if mina:
     vista = vista[vista["mina"] == mina]
 if rol not in (ui.ROLES[0], "Relacionista en terreno"):
     vista = vista[vista["rol"] == rol]
-med = negocio.ciclo_medido()
-caso = negocio.caso()
+med = ui.ciclo_medido()
+caso = ui.caso()
 
 # --- 05.6 Tarjetas: exposicion, criticas, tiempo registro -> decision y plazos vencidos
 k1, k2, k3, k4, k5 = st.columns(5)

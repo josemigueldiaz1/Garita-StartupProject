@@ -131,6 +131,10 @@ if st.button("⚡ Procesar", type="primary", disabled=fuente is None):
                                        None if com_sel == "auto" else com_sel)
         st.write(f"✓ {b['meta']['extractor']} en {b['meta'].get('segundos', 0):.1f} s"
                  + (f" · US$ {b['meta']['costo_usd']:.4f}" if b['meta'].get('costo_usd') else ""))
+        for ajuste in b["meta"].get("ajustes", []):
+            st.write(f"🐍 Python corrigió a la IA: {ajuste}")
+        if b.get("relacionista_detectado"):
+            st.write(f"👤 Se presentó en la nota: {b['relacionista_detectado']}")
         if b["meta"].get("aviso"):
             st.write(f"ℹ️ {b['meta']['aviso']}")
         st.write("🧮 Costeando con el catálogo, midiendo el riesgo y buscando quién decide…")
@@ -157,11 +161,16 @@ if b and not st.session_state.get("registrada"):
     nombres = coms.set_index("id")["nombre"].to_dict()
     sols = cat.catalogo()
     etiquetas = {s.id: f"{s.icono} {s.nombre}" for s in sols.values() if not s.oculto}
+    todos_relac = [(r, m["nombre"]) for m in db.minas() for r in db.relacionistas(m["id"])]
+    nombres_relac = [r for r, _ in todos_relac]
     with st.form("revision"):
-        f1, f2 = st.columns([1, 2])
+        f1, f2, f3 = st.columns([1, 1, 2])
         com_id = f1.selectbox("Comunidad", ids, index=ids.index(b["comunidad_id"]) if b["comunidad_id"] in ids else 0,
                               format_func=lambda c: nombres[c])
-        titulo = f2.text_input("Qué piden (título)", e.titulo)
+        quien = f2.selectbox("Registra", nombres_relac,
+                             index=nombres_relac.index(b["registrado_por"]) if b["registrado_por"] in nombres_relac
+                             else 0, format_func=lambda r: f"{r} · {dict(todos_relac)[r].replace('Unidad ', '')}")
+        titulo = f3.text_input("Qué piden (título)", e.titulo)
         resumen = st.text_area("Resumen para el gerente", e.resumen, height=80)
         g1, g2, g3, g4 = st.columns(4)
         moneda = g1.radio("Moneda", ["PEN", "USD"], index=0 if (e.moneda or "PEN") == "PEN" else 1, horizontal=True,
@@ -198,7 +207,7 @@ if b and not st.session_state.get("registrada"):
                               "monto_pedido": monto or None, "beneficiarios": ben or None,
                               "plazo_dias": None if plazo < 0 else int(plazo), "medida": medida, "tension": tension,
                               "base": base, "pedidos": pedidos})
-    b2 = {**b, "extraido": e2, "comunidad_id": com_id}
+    b2 = {**b, "extraido": e2, "comunidad_id": com_id, "registrado_por": quien}
     ahora = db.ahora()
     p = flujo.a_peticion(b2, ahora, ahora - timedelta(hours=b["ocurrido_h"]))
     a = decision.analizar(p, ahora)
@@ -221,14 +230,15 @@ if b and not st.session_state.get("registrada"):
     if enviar:
         codigo = p["codigo"]
         if b.get("contenido_audio") and b.get("fuente") != "ejemplo":
-            dest = cfg.db_dir / "audios" / f"{codigo}{('.' + b['archivo'].rsplit('.', 1)[-1]) if b.get('archivo') else '.wav'}"
+            extension = "." + b["archivo"].rsplit(".", 1)[-1] if b.get("archivo") else ".wav"
+            dest = cfg.db_dir / "audios" / f"{codigo}{extension}"
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(b["contenido_audio"])
             p["archivo"] = str(dest.relative_to(cfg.db_dir))
         a = flujo.registrar(p)
         st.session_state["registrada"] = {"codigo": codigo, "rol": a.rol, "en_terreno": a.en_terreno,
                                           "segundos": b["segundos_total"], "costo": a.recomendada.costo,
-                                          "letra": a.recomendada.letra}
+                                          "letra": a.recomendada.letra, "quien": p["registrado_por"]}
         st.session_state.pop("borrador", None)
         st.rerun()
 
@@ -249,7 +259,7 @@ if r:
     if a1.button("⚖️ Ver la ficha de decisión", type="primary"):
         ui.ir_a_ficha(r["codigo"])
     if r["en_terreno"] and a2.button("🤝 Comprometer en terreno ahora"):
-        flujo.decidir(r["codigo"], r["letra"], st.session_state.get("reg_relac", "Relacionista") + " (en terreno)",
+        flujo.decidir(r["codigo"], r["letra"], r.get("quien", "Relacionista") + " (en terreno)",
                       r["costo"], None, "Fondo pre-aprobado", estado="Comprometida en terreno")
         st.session_state["registrada"]["en_terreno"] = False
         st.toast("Compromiso registrado en el acto con el fondo pre-aprobado.", icon="🤝")

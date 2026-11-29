@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 
 import pandas as pd
 
-from . import db, decision, extraccion
+from . import db, decision, extraccion, reglas
 from . import catalogo as cat
 from .esquemas import PeticionExtraida
 
@@ -38,8 +38,11 @@ def borrador_desde_texto(texto: str, mina_id: str | None, canal: str, relacionis
     if com_id and mina_id and db.comunidad(com_id)["mina"] != mina_id:
         meta["aviso"] = (meta.get("aviso", "") + f" La comunidad detectada pertenece a la "
                          f"{db.mina(db.comunidad(com_id)['mina'])['nombre']}.").strip()
+    # Si el relacionista se presenta en la nota ("habla Edwin Ccahua"), se usa ese nombre.
+    detectado = reglas.identificar_relacionista(texto, db.relacionistas())
     return {"extraido": obj, "comunidad_id": com_id, "texto": texto, "entrada": entrada, "canal": canal,
-            "registrado_por": relacionista, "transcripcion": transcripcion, "archivo": archivo, "meta": meta,
+            "registrado_por": detectado or relacionista, "relacionista_detectado": detectado,
+            "transcripcion": transcripcion, "archivo": archivo, "meta": meta,
             "segundos_extraccion": round(time.perf_counter() - t0, 2)}
 
 

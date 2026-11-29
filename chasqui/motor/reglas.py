@@ -139,6 +139,26 @@ def identificar_comunidad(texto: str, candidatas: pd.DataFrame, umbral: int = 82
     return None, int(mejor_p)
 
 
+def identificar_relacionista(texto: str, nombres: list[str]) -> str | None:
+    """
+    El relacionista que se presenta en la nota de voz ("habla Edwin Ccahua..."). Whisper escribio
+    "Arwen Kawa": por eso se compara en fonetica y basta con que el apellido calce como palabra completa.
+    """
+    from rapidfuzz import fuzz
+
+    t = fonetica(texto)
+    palabras = set(re.findall(r"\w+", t))
+    mejor, puntaje = None, 0
+    for n in nombres:
+        partes = fonetica(n).split()
+        p = fuzz.partial_ratio(" ".join(partes), t)
+        if any(len(a) >= 4 and a in palabras for a in partes[1:]):
+            p = max(p, 95)
+        if p > puntaje:
+            mejor, puntaje = n, p
+    return mejor if puntaje >= 88 else None
+
+
 def _monto(t: str) -> tuple[float | None, str | None]:
     montos = []
     patron = (r"(us\$|usd|\$|s/\.?)?\s*(\d[\d.,]*)\s*(millones|millon|mil\b)?\s*(?:de\s+)?"
@@ -192,6 +212,17 @@ def _oraciones(texto: str) -> list[str]:
     return [o.strip() for o in re.split(r"(?<=[.!?])\s+", texto.strip()) if o.strip()]
 
 
+# Palabras con que una comunidad anuncia una medida de fuerza (sin ellas, un plazo no es un ultimatum)
+PATRON_MEDIDA = (r"bloque|\bparo\b|\btoma\b|tomar (el|la|los|las) |marcha|paraliz|huelga|moviliz|protest|planton|"
+                 r"medidas? de fuerza|levantamiento|(cerra|cierr)\w* (la|el|los|las) (via|carretera|acceso|paso|"
+                 r"camino|garita|puerta)|tomar medidas|impedir el paso|no dejar pasar")
+
+
+def nombra_medida(texto: str) -> bool:
+    """¿El texto anuncia alguna medida de fuerza?"""
+    return bool(re.search(PATRON_MEDIDA, normalizar(texto)))
+
+
 def extraer(texto: str, candidatas: pd.DataFrame, hoy: date | None = None) -> tuple[PeticionExtraida, str | None]:
     """Nota de campo -> PeticionExtraida por reglas. Devuelve tambien el id de la comunidad."""
     hoy = hoy or date.today()
@@ -207,8 +238,7 @@ def extraer(texto: str, candidatas: pd.DataFrame, hoy: date | None = None) -> tu
         r"personas|beneficiarios|hogares|viviendas|productores|socios)", t)]
     plazo = _plazo_dias(t, hoy)
 
-    if re.search(r"bloque|\bparo\b|\btoma\b|marcha|paraliz|huelga|(cerra|cierr)\w* (la|el) (via|carretera|acceso|paso)|"
-                 r"tomar medidas", t):
+    if re.search(PATRON_MEDIDA, t):
         if re.search(r"ya bloquearon|estan bloqueando|desde hoy|bloqueada|en curso", t):
             medida = "Medida en curso"
         elif plazo is not None or re.search(r"ultimatum|si no|de lo contrario|caso contrario", t):
